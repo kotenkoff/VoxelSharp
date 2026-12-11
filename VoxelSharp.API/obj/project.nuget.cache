@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "dgSpecHash": "Y3ZyJYBrEgI=",
+  "success": true,
+  "projectFilePath": "/home/sergey2/VoxelSharp/VoxelSharp.API/VoxelSharp.API.csproj",
+  "expectedPackageFiles": [
+    "/home/sergey2/.nuget/packages/microsoft.aspnetcore.app.ref/10.0.14/microsoft.aspnetcore.app.ref.10.0.14.nupkg.sha512"
+  ],
+  "logs": []
+}
