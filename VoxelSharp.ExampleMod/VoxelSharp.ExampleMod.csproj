@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\VoxelSharp.API\VoxelSharp.API.csproj" />
+      <Private>false</Private>
   </ItemGroup>
 
   <PropertyGroup>
