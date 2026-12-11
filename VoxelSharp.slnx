@@ -1,2 +1,4 @@
 <Solution>
+  <Project Path="VoxelSharp.API/VoxelSharp.API.csproj" />
+  <Project Path="VoxelSharp/VoxelSharp.csproj" />
 </Solution>

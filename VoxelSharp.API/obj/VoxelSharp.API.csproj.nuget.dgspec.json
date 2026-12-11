@@ -1,20 +1,20 @@
 {
   "format": 1,
   "restore": {
-    "/home/sergey2/VoxelSharp/VoxelSharp.API/VoxelSharp.API.csproj": {}
+    "/home/sergey/RiderProjects/VoxelSharp/VoxelSharp.API/VoxelSharp.API.csproj": {}
   },
   "projects": {
-    "/home/sergey2/VoxelSharp/VoxelSharp.API/VoxelSharp.API.csproj": {
+    "/home/sergey/RiderProjects/VoxelSharp/VoxelSharp.API/VoxelSharp.API.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "/home/sergey2/VoxelSharp/VoxelSharp.API/VoxelSharp.API.csproj",
+        "projectUniqueName": "/home/sergey/RiderProjects/VoxelSharp/VoxelSharp.API/VoxelSharp.API.csproj",
         "projectName": "VoxelSharp.API",
-        "projectPath": "/home/sergey2/VoxelSharp/VoxelSharp.API/VoxelSharp.API.csproj",
-        "packagesPath": "/home/sergey2/.nuget/packages/",
-        "outputPath": "/home/sergey2/VoxelSharp/VoxelSharp.API/obj/",
+        "projectPath": "/home/sergey/RiderProjects/VoxelSharp/VoxelSharp.API/VoxelSharp.API.csproj",
+        "packagesPath": "/home/sergey/.nuget/packages/",
+        "outputPath": "/home/sergey/RiderProjects/VoxelSharp/VoxelSharp.API/obj/",
         "projectStyle": "PackageReference",
         "configFilePaths": [
-          "/home/sergey2/.nuget/NuGet/NuGet.Config"
+          "/home/sergey/.nuget/NuGet/NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net10.0"
@@ -24,6 +24,7 @@
         },
         "frameworks": {
           "net10.0": {
+            "framework": "net10.0",
             "targetAlias": "net10.0",
             "projectReferences": {}
           }
@@ -42,6 +43,7 @@
       },
       "frameworks": {
         "net10.0": {
+          "framework": "net10.0",
           "targetAlias": "net10.0",
           "imports": [
             "net461",
