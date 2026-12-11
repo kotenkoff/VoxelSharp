@@ -2,6 +2,7 @@
 using System.Runtime.InteropServices;
 using Raylib_cs;
 using Serilog;
+using VoxelSharp.World;
 
 namespace VoxelSharp;
 
@@ -35,6 +36,9 @@ internal static class Program
             FovY = 90.0f,
             Projection = CameraProjection.Perspective
         };
+        
+        
+        VanillaBlocks.RegisterAll();
         
         
         while (!Raylib.WindowShouldClose())

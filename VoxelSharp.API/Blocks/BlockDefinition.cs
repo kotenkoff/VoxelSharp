@@ -1,0 +1,15 @@
+namespace VoxelSharp.API.Blocks;
+
+public class BlockDefinition(ResourceLocation name, TexturesIds ids)
+{
+    public ResourceLocation Name { get; } = name;
+    public TexturesIds TexturesIds { get; } = ids;
+}
+
+public sealed record TexturesIds(ResourceLocation Top, ResourceLocation Bottom, ResourceLocation Side)
+{
+    public static TexturesIds Uniform(ResourceLocation all) => new(all, all, all);
+    
+    public static TexturesIds Sides(ResourceLocation top, ResourceLocation bottom, ResourceLocation side)
+    => new(top, bottom, side);
+}
