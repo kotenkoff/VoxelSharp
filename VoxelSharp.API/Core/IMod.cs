@@ -1,4 +1,4 @@
-namespace VoxelSharp.API;
+namespace VoxelSharp.API.Core;
 
 public interface IMod
 {

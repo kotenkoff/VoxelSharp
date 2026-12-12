@@ -1,0 +1,83 @@
+using System.Collections.Concurrent;
+using System.Numerics;
+using Raylib_cs;
+using Serilog;
+using VoxelSharp.Graphics;
+using VoxelSharp.World;
+
+namespace VoxelSharp.Core;
+
+public class Game
+{
+    private ConcurrentQueue<ChunkPos> _rebuildRequests = new();
+    private ConcurrentQueue<(ChunkPos, List<Vertex> v, List<ushort> i)> _readyMeshes = new();
+    private Dictionary<ChunkPos, Mesh> _chunkMeshes = new();
+
+    private World.World _world = new();
+
+    private int _chunksRadius = 3;
+    private bool _look = true;
+
+    private Camera3D _cam = new()
+    {
+        Position = new Vector3(30.0f, 25.0f, 30.0f),
+        Target = new Vector3(30.0f, 25.0f, 29.0f),
+        Up = Vector3.UnitY,
+        Projection = CameraProjection.Perspective
+    };
+    
+    public void Run()
+    {
+        Task.Run(() =>
+        {
+            while (true)
+            {
+                if (_rebuildRequests.TryDequeue(out var pos))
+                {
+                    try
+                    {
+                        var (v, i) = ChunkMesher.BuildMesh(_world, pos);
+                        _readyMeshes.Enqueue((pos, v, i));
+                    }
+                    catch (Exception e)
+                    {
+                        Log.Error(e, "[WORKER] {Position}: Ошибка во время работы", pos);
+                    }
+                }
+                else Thread.Sleep(1);
+            }
+        });
+
+
+        while (!Raylib.WindowShouldClose())
+        {
+            float deltaTime = Raylib.GetFrameTime();
+
+            while (_readyMeshes.TryDequeue(out var r))
+            {
+                if (!_world.Chunks.ContainsKey(r.Item1)) continue;
+                if (_chunkMeshes.TryGetValue(r.Item1, out var old))
+                    Raylib.UnloadMesh(old);
+                _chunkMeshes[r.Item1] = MeshUploader.Upload(r.v, r.i);
+            }
+
+            if (Raylib.IsKeyPressed(KeyboardKey.Tab))
+            {
+                _look = !_look;
+                if (_look) Raylib.DisableCursor();
+                else Raylib.EnableCursor();
+            }
+            
+            Raylib.BeginDrawing();
+                Raylib.ClearBackground(Color.SkyBlue);
+                
+                Raylib.BeginBlendMode(BlendMode.Alpha);
+                    Raylib.BeginMode3D(_cam);
+                    foreach (var (pos, mesh) in _chunkMeshes)
+                        Raylib.DrawMesh(mesh, TextureAtlas.Material, Matrix4x4.Identity);
+                    Raylib.EndMode3D();
+                Raylib.EndBlendMode();
+            Raylib.EndDrawing();
+        }
+    }
+}

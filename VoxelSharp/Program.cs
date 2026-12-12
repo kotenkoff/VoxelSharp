@@ -2,22 +2,28 @@
 using System.Runtime.InteropServices;
 using Raylib_cs;
 using Serilog;
+using VoxelSharp.API;
+using VoxelSharp.API.Blocks;
+using VoxelSharp.Core;
 using VoxelSharp.World;
 
 namespace VoxelSharp;
 
 internal static class Program
 {
+    private static Game _game = new();
+    
     private static void Main()
     {
         Directory.SetCurrentDirectory(AppContext.BaseDirectory);
      
         Log.Logger = new LoggerConfiguration()
             .MinimumLevel.Debug()
-            .WriteTo.Console()
+            .WriteTo.Console(outputTemplate: "[{Timestamp:HH:mm:ss} {Level:u3}] {Message:lj}{NewLine}{Exception}")
             .CreateLogger();
         
         Raylib.SetTraceLogLevel(TraceLogLevel.Warning);
+        Raylib.SetConfigFlags(ConfigFlags.Msaa4xHint);
         Raylib.InitWindow(1280, 720, "VoxelSharp");
         Raylib.SetTargetFPS(60);
         Raylib.DisableCursor();
@@ -25,29 +31,20 @@ internal static class Program
         {
             Raylib.SetTraceLogCallback(&LogCustom);
         }
-
-        //Raylib.ToggleBorderlessWindowed();
-
-
-        Camera3D camera = new()
-        {
-            Position = new Vector3(30.0f, 29.0f, 30.0f),
-            Target = new Vector3(0.0f, 1.0f, 0.0f),
-            FovY = 90.0f,
-            Projection = CameraProjection.Perspective
-        };
-        
         
         VanillaBlocks.RegisterAll();
-        
-        
-        while (!Raylib.WindowShouldClose())
-        {
-            Raylib.BeginDrawing();
-            Raylib.ClearBackground(Color.SkyBlue);
-            Raylib.EndDrawing();
-        }
 
+
+        try
+        {
+            _game.Run();
+        }
+        catch (Exception e)
+        {
+            Log.Error(e, "Ошибка во время работы");
+        }
+        
+        
         Raylib.CloseWindow();
     }
     

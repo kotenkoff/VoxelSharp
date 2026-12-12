@@ -1,21 +1,19 @@
 using System.Diagnostics.CodeAnalysis;
+using VoxelSharp.API.Core;
 
 namespace VoxelSharp.API.Blocks;
 
+/// <summary>Глобальный регистр блоков.</summary>
 public static class BlockRegistry
 {
     private static Dictionary<ushort, BlockDefinition> _byId = new();
     private static Dictionary<ResourceLocation, ushort> _byLoc = new();
 
     private static ushort _next = 1;
-
-    private static readonly BlockDefinition Fallback = new(
-        Vanilla.BlockAir,
-        TexturesIds.Uniform(ResourceLocation.Parse("vanilla:textures/missing.png")));
     
     /// <summary>Регистрирует блок.</summary>
     /// <param name="blockDef">Определение блока.</param>
-    /// <exception cref="BlockRegistryException">Выбрасывается если указанный блок уже зарегистрирован.</exception>
+    /// <exception cref="BlockRegistryException">Если указанный блок уже зарегистрирован.</exception>
     public static void Register(BlockDefinition blockDef)
     {
         if (!_byLoc.ContainsKey(blockDef.Name))
@@ -30,10 +28,28 @@ public static class BlockRegistry
     public static void RegisterSimple(ResourceLocation name, ResourceLocation allTexture) =>
         Register(new BlockDefinition(name, TexturesIds.Uniform(allTexture)));
 
-    /// <summary>Возвращает определение блока по его имени.</summary>
+    /// <summary>Возвращает <see cref="BlockDefinition"/> блока по его имени.</summary>
+    /// <param name="rl">Имя блока.</param>
+    /// <returns><see cref="BlockDefinition"/> блока.</returns>
+    /// <exception cref="BlockRegistryException">Если указанного блока нет в регистре.</exception>
+    public static BlockDefinition GetDefinition(ResourceLocation rl)
+    {
+        if (!_byLoc.TryGetValue(rl, out var id))
+            throw new BlockRegistryException($"Блок '{rl.ToString()}' отсутствует в регистре");
+        return _byId[id];
+    }
+
+    internal static BlockDefinition GetDefinition(ushort id)
+    {
+        if (!_byId.TryGetValue(id, out var result))
+            throw new BlockRegistryException($"Блок под таким id не зарегистрирован в регистре: '{id}'");
+        return result;
+    }
+    
+    /// <summary>Возвращает <see cref="BlockDefinition"/> блока по его имени.</summary>
     /// <param name="loc">Имя блока.</param>
     /// <param name="blockDef">Итоговое определение.</param>
-    /// <returns>true - если blockDef не null, false - если blockDef null.</returns>
+    /// <returns><c>true</c> - если blockDef не <c>null</c>, <c>false</c> - если blockDef <c>null</c>.</returns>
     public static bool TryGetBlockDefinition(ResourceLocation loc, out BlockDefinition? blockDef)
     {
         var result = _byLoc.TryGetValue(loc, out var id);
@@ -47,9 +63,14 @@ public static class BlockRegistry
     /// <summary>Возвращает id блока по его имени.</summary>
     /// <param name="loc">Имя блока.</param>
     /// <param name="id">Итоговый id.</param>
-    /// <returns>true - если блок под таким id существует, false - если такого нет.</returns>
+    /// <returns><c>true</c> - если блок под таким id существует, <c>false</c> - если такого нет.</returns>
     public static bool TryGetId(ResourceLocation loc, out ushort id)
     {
         return _byLoc.TryGetValue(loc, out id);
     }
+
+    /// <summary>Зарегистрирован ли указанный блок?</summary>
+    /// <param name="loc">Имя блока.</param>
+    /// <returns><c>true</c> - если блок зарегистрирован, <c>false</c> - если нет.</returns>
+    public static bool IsRegistered(ResourceLocation loc) => _byLoc.ContainsKey(loc);
 }
