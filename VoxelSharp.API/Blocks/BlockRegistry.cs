@@ -16,9 +16,8 @@ public static class BlockRegistry
     /// <exception cref="BlockRegistryException">Если указанный блок уже зарегистрирован.</exception>
     public static void Register(BlockDefinition blockDef)
     {
-        if (!_byLoc.ContainsKey(blockDef.Name))
+        if (!_byLoc.TryAdd(blockDef.Name, _next))
             throw new BlockRegistryException($"Блок '{blockDef.Name}' уже зарегистрирован");
-        _byLoc[blockDef.Name] = _next;
         _byId[_next++] = blockDef;
     }
     

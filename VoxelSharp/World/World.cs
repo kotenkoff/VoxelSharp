@@ -26,7 +26,10 @@ internal class World
 
     public ushort GetBlock(int wx, int wy, int wz)
     {
-        throw new NotImplementedException();
+        if (wy < 0 || wy >= Chunk.SIZE) return 0;
+        var cpos = new ChunkPos(Utils.FloorDiv(wx, Chunk.SIZE), Utils.FloorDiv(wz, Chunk.SIZE));
+        if (!Chunks.TryGetValue(cpos, out var chunk)) return 0;
+        return chunk.Get(wx - cpos.X * Chunk.SIZE, wy, wz - cpos.Z * Chunk.SIZE);
     }
 
 

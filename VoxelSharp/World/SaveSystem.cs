@@ -1,3 +1,4 @@
+using Serilog;
 using VoxelSharp.API;
 using VoxelSharp.API.Blocks;
 
@@ -14,27 +15,24 @@ internal static class SaveSystem
 
         HashSet<ushort> uniqueIds = [.. chunk.Blocks];
         uniqueIds.Remove(0);
-        Dictionary<ResourceLocation, ushort> _byLoc = new();
-        Dictionary<ushort, ResourceLocation> _byId = new();
-        ushort next = 0;
+        
+        var palette = new List<ResourceLocation>();
+        var idToIndex = new Dictionary<ushort, ushort>();
         foreach (var id in uniqueIds)
         {
-            var def = BlockRegistry.GetDefinition(id);
-            _byId[id] = def.Name;
-            _byLoc[def.Name] = next++;
+            idToIndex[id] = (ushort)(palette.Count + 1);
+            palette.Add(BlockRegistry.GetDefinition(id).Name);
         }
 
         using var fs = File.Create(path);
         using var bw = new BinaryWriter(fs);
         
-        // Записываем количество ResourceLocation в заголовке файла
-        bw.Write(_byLoc.Count);
-        // Записываем сами ResourceLocation
-        foreach (var rl in _byLoc.Keys)
+        bw.Write((ushort)palette.Count);
+        foreach (var rl in palette)
             bw.Write(rl.ToString());
-        // Записываем id блоков относительно _byLoc
-        foreach (var (globalId, loc) in _byId)
-            bw.Write(_byLoc[loc]);
+
+        foreach (var blockId in chunk.Blocks)
+            bw.Write(blockId == 0 ? (ushort)0 : idToIndex[blockId]);
     }
 
     public static bool TryLoadChunk(Chunk chunk)
@@ -45,16 +43,25 @@ internal static class SaveSystem
         using var fs = File.OpenRead(path);
         using var br = new BinaryReader(fs);
         
-        // Читаем количество ResourceLocation
-        ushort locsCount = br.ReadUInt16();
-        // Читаем сами ResourceLocation
-        ResourceLocation[] locs = new ResourceLocation[locsCount];
-        for (int i = 0; i < locsCount && br.BaseStream.Position < br.BaseStream.Length; i++)
-            locs[i] = ResourceLocation.Parse(br.ReadString());
-        // Заполняем чанк
-        int count = chunk.Blocks.Length;
-        for (int i = 0; i < count && br.BaseStream.Position < br.BaseStream.Length; i++)
-            chunk.Blocks[i] = br.ReadUInt16();
+        ushort paletteCount = br.ReadUInt16();
+        var paletteIds = new ushort[paletteCount];
+        for (int i = 0; i < paletteCount; i++)
+        {
+            var rl = ResourceLocation.Parse(br.ReadString());
+            if (BlockRegistry.TryGetId(rl, out var id))
+                paletteIds[i] = id;
+            else
+            {
+                Log.Warning("Неизвестный блок '{Block}' в сохранении, использование воздуха", rl.ToString());
+                paletteIds[i] = 0;
+            }
+        }
+
+        for (int i = 0; i < chunk.Blocks.Length; i++)
+        {
+            ushort idx = br.ReadUInt16();
+            chunk.Blocks[i] = idx == 0 ? (ushort)0 : paletteIds[idx - 1];
+        }
         
         return true;
     }

@@ -14,16 +14,19 @@ internal class Player
     public bool IsGrounded;
 
 
+    private float _lastGroundedTime = -999f;
+    private float _lastJumpPressTime = -999f;
+    private float _elapsed = 0.0f;
+
 
     public void Update(World.World world, float dt, ref Camera3D cam, bool canLook)
     {
-        bool wasGrounded = IsGrounded;
         IsGrounded = false;
 
         Vector3 forward = CameraController.GetDirection(ref cam);
         forward.Y = 0;
         forward = Vector3.Normalize(forward);
-        Vector3 right = Vector3.Cross(forward, Vector3.UnitY);
+        Vector3 right = Vector3.Cross(Vector3.UnitY, forward);
 
         float speed = 5f;
 
@@ -41,14 +44,24 @@ internal class Player
         Velocity.X = wishDir.X * speed;
         Velocity.Z = wishDir.Z * speed;
         
-        Velocity.Y = Physics.GRAVITY * dt;
-        
-        if (Raylib.IsKeyPressed(KeyboardKey.Space) && wasGrounded)
-            Velocity.Y = 5;
+        Velocity.Y -= Physics.GRAVITY * dt;
+
+        _elapsed += dt;
+        if (Raylib.IsKeyPressed(KeyboardKey.Space))
+            _lastJumpPressTime = _elapsed;
+
+        if (_elapsed - _lastJumpPressTime < .1f && _elapsed - _lastGroundedTime < .1f)
+        {
+            Velocity.Y = 5f;
+            _lastJumpPressTime = -999f;
+        }
         
         Vector3 delta = Velocity * dt;
         MoveSwept(world, delta);
 
+        if (IsGrounded)
+            _lastGroundedTime = _elapsed;
+        
         cam.Position = Position + new Vector3(0, 1.62f, 0);
         CameraController.UpdateCamera(ref cam, dt, canLook);
     }
@@ -77,9 +90,8 @@ internal class Player
                 Position.Y -= delta.Y;
                 Velocity.Y = 0;
                 // Если падали вниз - значит, стоим на земле
-                if (delta.Z < 0) IsGrounded = false;
+                if (delta.Y < 0) IsGrounded = true;
             }
-            else if (delta.Y < 0) IsGrounded = false;
         }
         
         // Z

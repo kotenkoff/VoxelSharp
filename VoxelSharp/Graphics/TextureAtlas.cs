@@ -103,12 +103,9 @@ internal static class TextureAtlas
 
     public static UvIndex GetUv(ResourceLocation id)
     {
-        if (!_byLoc.TryGetValue(id, out var uv))
-        {
-            Log.Warning("[ATLAS]: Нет такой текстуры в атласе: '{Texture}'", id);
-            return _byLoc[id];
-        }
-        return uv;
+        if (_byLoc.TryGetValue(id, out var uv)) return uv;
+        Log.Warning("[ATLAS]: Нет такой текстуры в атласе: '{Texture}'", id);
+        return _byLoc[MissingFallback];
     }
     
     public static void Unload()

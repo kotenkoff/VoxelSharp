@@ -14,7 +14,10 @@ internal class Game
     private Dictionary<ChunkPos, Mesh> _chunkMeshes = new();
 
     public World.World World { get; private set;  } = new();
-    private Player.Player _player = new();
+    private Player.Player _player = new()
+    {
+        Position = new Vector3(0.0f, 2.0f, 0.0f),
+    };
 
     private int _chunksRadius = 3;
     private bool _look = true;
@@ -23,6 +26,7 @@ internal class Game
     {
         Position = new Vector3(30.0f, 25.0f, 30.0f),
         Target = new Vector3(30.0f, 25.0f, 29.0f),
+        FovY = 90.0f,
         Up = Vector3.UnitY,
         Projection = CameraProjection.Perspective
     };
@@ -49,6 +53,8 @@ internal class Game
             }
         });
 
+        
+        float _logTimer = 0f;
 
         while (!Raylib.WindowShouldClose())
         {
@@ -72,6 +78,14 @@ internal class Game
             _player.Update(World, deltaTime, ref _cam, _look);
             
             World.UpdateChunks(_cam.Position, _chunksRadius, _rebuildRequests, _chunkMeshes);
+            
+            _logTimer += deltaTime;
+            if (_logTimer > 1f)
+            {
+                _logTimer = 0f;
+                Log.Information("[TICK] Pos={P} Vel={V} Grounded={G} Cam={C} Target={T}",
+                    _player.Position, _player.Velocity, _player.IsGrounded, _cam.Position, _cam.Target);
+            }
             
             Raylib.BeginDrawing();
                 Raylib.ClearBackground(Color.SkyBlue);

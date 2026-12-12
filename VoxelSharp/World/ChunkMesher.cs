@@ -29,7 +29,7 @@ internal static class ChunkMesher
             if (cdx < -1 || cdx > 1 || cdz < -1 || cdz > 1) return 0;
             var chunk = nb[(cdz + 1) * 3 + (cdx + 1)];
             if (chunk == null) return 0;
-            return chunk.Get(wx - (pos.X + cdx) * Chunk.SIZE, wy, wz - (pos.Z - cdz) * Chunk.SIZE);
+            return chunk.Get(wx - (pos.X + cdx) * Chunk.SIZE, wy, wz - (pos.Z + cdz) * Chunk.SIZE);
         }
         
         int baseX = pos.X * Chunk.SIZE;

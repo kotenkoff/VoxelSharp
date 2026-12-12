@@ -35,8 +35,7 @@ internal static class Program
         try
         {
             VanillaBlocks.RegisterAll();
-
-
+            
             var texturePaths = new List<(ResourceLocation id, string path)>
             {
                 (ResourceLocation.Parse("vanilla:textures/block1.png"), "Resources/assets/textures/block1.png"),
@@ -46,13 +45,12 @@ internal static class Program
             TextureAtlas.Load(texturePaths);
             
             _game.Run();
+            SaveSystem.SaveAll(_game.World);
         }
         catch (Exception e)
         {
-            Log.Error(e, "Ошибка во время работы");
+            Log.Fatal(e, "Ошибка во время работы:");
         }
-        
-        SaveSystem.SaveAll(_game.World);
         
         TextureAtlas.Unload();
         Raylib.CloseWindow();
