@@ -26,11 +26,9 @@ internal class Chunk(ChunkPos pos)
     /// <param name="y">Позиция по Y.</param>
     /// <param name="z">Позиция по Z.</param>
     /// <param name="id">Id блока.</param>
-    /// <returns>True - если был блок успешно поставлен, false - если блок не был поставлен (возможно координаты слишком большие).</returns>
-    public bool Set(int x, int y, int z, ushort id)
+    public void Set(int x, int y, int z, ushort id)
     {
-        if (x < 0 || x >= SIZE || y < 0 || y >= SIZE || z < 0 || z >= SIZE) return false;
+        if (x < 0 || x >= SIZE || y < 0 || y >= SIZE || z < 0 || z >= SIZE) return;
         Blocks[Index(x, y, z)] = id;
-        return true;
     }
 }

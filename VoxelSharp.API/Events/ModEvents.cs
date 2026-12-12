@@ -14,18 +14,18 @@ public static class ModEvents
 
 public class BlockBrokenArgs
 {
-    public  BlockPos Position { get; }
-    public BlockDefinition Block { get; }
-    public ResourceLocation BlockId { get; }
+    public required BlockPos Position { get; init; }
+    public required BlockDefinition Block { get; init; }
+    public required ResourceLocation BlockId { get; init; }
     public bool Cancel { get; set; }
     public bool Handled { get; set; }
 }
 
 public class BlockPlacedArgs
 {
-    public  BlockPos Position { get; }
-    public BlockDefinition Block { get; }
-    public ResourceLocation BlockId { get; }
+    public required BlockPos Position { get; init; }
+    public required BlockDefinition Block { get; init; }
+    public required ResourceLocation BlockId { get; init; }
     public bool Cancel { get; set; }
     public bool Handled { get; set; }
 }

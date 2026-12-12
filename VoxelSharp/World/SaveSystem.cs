@@ -32,7 +32,31 @@ internal static class SaveSystem
         // Записываем сами ResourceLocation
         foreach (var rl in _byLoc.Keys)
             bw.Write(rl.ToString());
-        // Записываем 
+        // Записываем id блоков относительно _byLoc
+        foreach (var (globalId, loc) in _byId)
+            bw.Write(_byLoc[loc]);
+    }
+
+    public static bool TryLoadChunk(Chunk chunk)
+    {
+        string path = Path.Combine(SaveDir, $"chunk_{chunk.Pos.X}_{chunk.Pos.Z}.bin");
+        if (!File.Exists(path)) return false;
+        
+        using var fs = File.OpenRead(path);
+        using var br = new BinaryReader(fs);
+        
+        // Читаем количество ResourceLocation
+        ushort locsCount = br.ReadUInt16();
+        // Читаем сами ResourceLocation
+        ResourceLocation[] locs = new ResourceLocation[locsCount];
+        for (int i = 0; i < locsCount && br.BaseStream.Position < br.BaseStream.Length; i++)
+            locs[i] = ResourceLocation.Parse(br.ReadString());
+        // Заполняем чанк
+        int count = chunk.Blocks.Length;
+        for (int i = 0; i < count && br.BaseStream.Position < br.BaseStream.Length; i++)
+            chunk.Blocks[i] = br.ReadUInt16();
+        
+        return true;
     }
 
     public static void SaveAll(World world)

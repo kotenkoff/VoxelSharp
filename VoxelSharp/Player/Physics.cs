@@ -2,6 +2,8 @@ namespace VoxelSharp.Player;
 
 internal static class Physics
 {
+    public const float GRAVITY = 9.81f;
+    
     public static bool IsCollidesWithWorld(World.World world, Aabb box)
     {
         int minX = (int)MathF.Floor(box.Min.X);

@@ -7,13 +7,14 @@ using VoxelSharp.World;
 
 namespace VoxelSharp.Core;
 
-public class Game
+internal class Game
 {
     private ConcurrentQueue<ChunkPos> _rebuildRequests = new();
     private ConcurrentQueue<(ChunkPos, List<Vertex> v, List<ushort> i)> _readyMeshes = new();
     private Dictionary<ChunkPos, Mesh> _chunkMeshes = new();
 
-    private World.World _world = new();
+    public World.World World { get; private set;  } = new();
+    private Player.Player _player = new();
 
     private int _chunksRadius = 3;
     private bool _look = true;
@@ -36,7 +37,7 @@ public class Game
                 {
                     try
                     {
-                        var (v, i) = ChunkMesher.BuildMesh(_world, pos);
+                        var (v, i) = ChunkMesher.BuildMesh(World, pos);
                         _readyMeshes.Enqueue((pos, v, i));
                     }
                     catch (Exception e)
@@ -55,7 +56,7 @@ public class Game
 
             while (_readyMeshes.TryDequeue(out var r))
             {
-                if (!_world.Chunks.ContainsKey(r.Item1)) continue;
+                if (!World.Chunks.ContainsKey(r.Item1)) continue;
                 if (_chunkMeshes.TryGetValue(r.Item1, out var old))
                     Raylib.UnloadMesh(old);
                 _chunkMeshes[r.Item1] = MeshUploader.Upload(r.v, r.i);
@@ -67,6 +68,10 @@ public class Game
                 if (_look) Raylib.DisableCursor();
                 else Raylib.EnableCursor();
             }
+            
+            _player.Update(World, deltaTime, ref _cam, _look);
+            
+            World.UpdateChunks(_cam.Position, _chunksRadius, _rebuildRequests, _chunkMeshes);
             
             Raylib.BeginDrawing();
                 Raylib.ClearBackground(Color.SkyBlue);

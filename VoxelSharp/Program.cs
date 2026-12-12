@@ -1,10 +1,9 @@
-﻿using System.Numerics;
-using System.Runtime.InteropServices;
+﻿using System.Runtime.InteropServices;
 using Raylib_cs;
 using Serilog;
 using VoxelSharp.API;
-using VoxelSharp.API.Blocks;
 using VoxelSharp.Core;
+using VoxelSharp.Graphics;
 using VoxelSharp.World;
 
 namespace VoxelSharp;
@@ -32,11 +31,20 @@ internal static class Program
             Raylib.SetTraceLogCallback(&LogCustom);
         }
         
-        VanillaBlocks.RegisterAll();
-
-
+        
         try
         {
+            VanillaBlocks.RegisterAll();
+
+
+            var texturePaths = new List<(ResourceLocation id, string path)>
+            {
+                (ResourceLocation.Parse("vanilla:textures/block1.png"), "Resources/assets/textures/block1.png"),
+                (ResourceLocation.Parse("vanilla:textures/block2.png"), "Resources/assets/textures/block2.png")
+            };
+
+            TextureAtlas.Load(texturePaths);
+            
             _game.Run();
         }
         catch (Exception e)
@@ -44,7 +52,9 @@ internal static class Program
             Log.Error(e, "Ошибка во время работы");
         }
         
+        SaveSystem.SaveAll(_game.World);
         
+        TextureAtlas.Unload();
         Raylib.CloseWindow();
     }
     

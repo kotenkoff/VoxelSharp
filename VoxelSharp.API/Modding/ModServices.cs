@@ -21,8 +21,8 @@ public static class ModServices
     public static bool TryGet<T>(out T? service) where T : class
     {
         _services.TryGetValue(typeof(T), out var result);
-        service = (T)result;
-        return service != null;
+        service = (T)result!;
+        return true;
     }
 
     public static void Unregister<T>(T service) where T : class
