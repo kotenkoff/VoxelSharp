@@ -20,7 +20,7 @@ internal class Game
         Position = new Vector3(0.0f, 100.0f, 0.0f),
     };
 
-    private int _chunksRadius = 3;
+    private int _chunksRadius = 7;
     private bool _look = true;
 
     private Camera3D _cam = new()
@@ -112,6 +112,8 @@ internal class Game
                         Raylib.DrawMesh(mesh, TextureAtlas.Material, Matrix4x4.Identity);
                     Raylib.EndMode3D();
                 Raylib.EndBlendMode();
+                
+                Raylib.DrawText($"{Raylib.GetFPS()} FPS", 0, 0, 30, Color.Black);
             Raylib.EndDrawing();
         }
     }

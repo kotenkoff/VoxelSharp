@@ -42,6 +42,10 @@ internal static class Program
                 (ResourceLocation.Parse("vanilla:textures/block1.png"), "Resources/assets/textures/block1.png"),
                 (ResourceLocation.Parse("vanilla:textures/block2.png"), "Resources/assets/textures/block2.png"),
                 (ResourceLocation.Parse("vanilla:textures/dirty.png"), "Resources/assets/textures/dirty.png"),
+                (ResourceLocation.Parse("vanilla:textures/sand.png"), "Resources/assets/textures/sand.png"),
+                (ResourceLocation.Parse("vanilla:textures/snow.png"), "Resources/assets/textures/snow.png"),
+                (ResourceLocation.Parse("vanilla:textures/wood.png"), "Resources/assets/textures/wood.png"),
+                (ResourceLocation.Parse("vanilla:textures/leaves.png"), "Resources/assets/textures/leaves.png"),
             };
 
             TextureAtlas.Load(texturePaths);

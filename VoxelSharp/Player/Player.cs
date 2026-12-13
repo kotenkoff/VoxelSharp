@@ -32,7 +32,7 @@ internal class Player
         forward = Vector3.Normalize(forward);
         Vector3 right = Vector3.Cross(forward, Vector3.UnitY);
 
-        float speed = 5f;
+        float speed = 20f;
 
         Vector3 wishDir = Vector3.Zero;
         

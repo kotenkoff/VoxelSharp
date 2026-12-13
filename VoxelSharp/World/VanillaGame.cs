@@ -16,6 +16,14 @@ public static class VanillaGame
                 ResourceLocation.Parse("vanilla:textures/block2.png"));
             BlockRegistry.RegisterSimple(Vanilla.BlockDirty,
                 ResourceLocation.Parse("vanilla:textures/dirty.png"));
+            BlockRegistry.RegisterSimple(Vanilla.BlockSand,
+                ResourceLocation.Parse("vanilla:textures/sand.png"));
+            BlockRegistry.RegisterSimple(Vanilla.BlockSnow,
+                ResourceLocation.Parse("vanilla:textures/snow.png"));
+            BlockRegistry.RegisterSimple(Vanilla.BlockWood,
+                ResourceLocation.Parse("vanilla:textures/wood.png"));
+            BlockRegistry.RegisterSimple(Vanilla.BlockLeaves
+            , ResourceLocation.Parse("vanilla:textures/leaves.png"));
         }
         catch (Exception e)
         {

@@ -16,7 +16,7 @@ internal class World
     public Chunk GetOrCreate(ChunkPos pos) => Chunks.GetOrAdd(pos, p => new Chunk(p));
 
 
-    /// <summary>Ставит указанный блок по указанной позиции.</summary>
+    /// <summary>Ставит указанный блок по указанной позиции. Помечает чанк "грязным" для сохранения.</summary>
     /// <param name="wx">Позиция по X в мировых координатах.</param>
     /// <param name="wy">Позиция по Y в мировых координатах.</param>
     /// <param name="wz">Позиция по Z в мировых координатах.</param>
@@ -47,10 +47,8 @@ internal class World
         int lx = wx - cpos.X * Chunk.SIZE_X;
         int lz = wz - cpos.Z * Chunk.SIZE_Z;
 
-        var before = chunk.Get(lx, wy, lz);
         chunk.Set(lx, wy, lz, id);
-        var after = chunk.Get(lx, wy, lz);
-        Log.Debug("SetBlock ({X},{Y},{Z}) {Before}→{After}", wx, wy, wz, before, after);
+        chunk.IsDirty = true;
     }
 
     public ushort GetBlock(int wx, int wy, int wz)
@@ -78,7 +76,7 @@ internal class World
                 isNew = true;
                 var chunk = new Chunk(p);
                 if (!SaveSystem.TryLoadChunk(chunk))
-                    WorldGenerator.GenerateFlat(chunk);
+                    WorldGenerator.GenerateTerrain(chunk);
                 return chunk;
             });
             if (isNew) rebuildQueue.Enqueue(pos);

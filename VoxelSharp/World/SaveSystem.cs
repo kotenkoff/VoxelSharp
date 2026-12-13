@@ -10,6 +10,8 @@ internal static class SaveSystem
 
     public static void SaveChunk(Chunk chunk)
     {
+        if (!chunk.IsDirty) return;
+        
         Directory.CreateDirectory(SaveDir);
         string path = Path.Combine(SaveDir, $"chunk_{chunk.Pos.X}_{chunk.Pos.Z}.bin");
 
@@ -62,6 +64,8 @@ internal static class SaveSystem
             ushort idx = br.ReadUInt16();
             chunk.Blocks[i] = idx == 0 ? (ushort)0 : paletteIds[idx - 1];
         }
+
+        chunk.IsDirty = true;
         
         return true;
     }
