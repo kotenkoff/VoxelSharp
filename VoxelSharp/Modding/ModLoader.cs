@@ -1,3 +1,4 @@
+using System.Reflection;
 using Serilog;
 
 using ApiVersion = VoxelSharp.API.Core.Version;
@@ -43,6 +44,18 @@ internal static class ModLoader
             }
             
             Log.Debug("[MOD LOADER]: Версия мода валидна: '{Version}'", v.ToString());
+
+
+            foreach (var file in Directory.GetFiles(modDirectory, "*.dll"))
+            {
+                try
+                {
+                }
+                catch (Exception e)
+                {
+                    Log.Error(e, "[MOD LOADER]: Ошибка загрузки мода: '{File}'", Path.GetFileName(file));
+                }
+            }
         }
     }
 }
