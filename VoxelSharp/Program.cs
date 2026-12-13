@@ -4,6 +4,7 @@ using Serilog;
 using VoxelSharp.API;
 using VoxelSharp.Core;
 using VoxelSharp.Graphics;
+using VoxelSharp.Modding;
 using VoxelSharp.World;
 
 namespace VoxelSharp;
@@ -31,12 +32,10 @@ internal static class Program
             Raylib.SetTraceLogCallback(&LogCustom);
         }
         
-        Raylib.ToggleBorderlessWindowed();
+        //Raylib.ToggleBorderlessWindowed();
         
         try
         {
-            VanillaGame.RegisterAll();
-            
             var texturePaths = new List<(ResourceLocation id, string path)>
             {
                 (ResourceLocation.Parse("vanilla:textures/block1.png"), "Resources/assets/textures/block1.png"),
@@ -48,10 +47,34 @@ internal static class Program
                 (ResourceLocation.Parse("vanilla:textures/leaves.png"), "Resources/assets/textures/leaves.png"),
             };
 
-            TextureAtlas.Load(texturePaths);
             
-            _game.Run();
-            SaveSystem.SaveAll(_game.World);
+            
+            
+            
+            ModLoader.LoadAll();
+            
+            
+            
+            
+            
+            
+            
+            
+            //TextureAtlas.Load(texturePaths);
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            //VanillaGame.RegisterAll();
+            //_game.Run();
+            //SaveSystem.SaveAll(_game.World);
         }
         catch (Exception e)
         {
