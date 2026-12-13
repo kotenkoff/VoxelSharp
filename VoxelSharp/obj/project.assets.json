@@ -76,6 +76,19 @@
           }
         }
       },
+      "Tedd.FastNoise/1.0.16": {
+        "type": "package",
+        "compile": {
+          "lib/net10.0/Tedd.FastNoise.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net10.0/Tedd.FastNoise.dll": {
+            "related": ".xml"
+          }
+        }
+      },
       "VoxelSharp.API/1.0.0": {
         "type": "project",
         "framework": ".NETCoreApp,Version=v10.0",
@@ -169,6 +182,22 @@
         "serilog.sinks.console.nuspec"
       ]
     },
+    "Tedd.FastNoise/1.0.16": {
+      "sha512": "ae5xpHOrosSeSPzk/8mZ8NPGyOqF/H2LFtr2DokpZ5S1wQBUxKQg9E15wmN2NXLEwjcqZAVcaQQskwm9g2Xn+Q==",
+      "type": "package",
+      "path": "tedd.fastnoise/1.0.16",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "LICENSE",
+        "README.md",
+        "THIRD-PARTY-NOTICES.md",
+        "lib/net10.0/Tedd.FastNoise.dll",
+        "lib/net10.0/Tedd.FastNoise.xml",
+        "tedd.fastnoise.1.0.16.nupkg.sha512",
+        "tedd.fastnoise.nuspec"
+      ]
+    },
     "VoxelSharp.API/1.0.0": {
       "type": "project",
       "path": "../VoxelSharp.API/VoxelSharp.API.csproj",
@@ -180,6 +209,7 @@
       "Raylib-cs >= 8.1.0",
       "Serilog >= 4.4.2",
       "Serilog.Sinks.Console >= 6.1.2",
+      "Tedd.FastNoise >= 1.0.16",
       "VoxelSharp.API >= 1.0.0"
     ]
   },
@@ -243,6 +273,10 @@
           "Serilog.Sinks.Console": {
             "target": "Package",
             "version": "[6.1.2, )"
+          },
+          "Tedd.FastNoise": {
+            "target": "Package",
+            "version": "[1.0.16, )"
           }
         },
         "imports": [

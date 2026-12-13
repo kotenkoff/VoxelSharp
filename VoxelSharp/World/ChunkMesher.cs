@@ -17,30 +17,32 @@ internal static class ChunkMesher
         for (int dx = -1; dx <= 1; dx++)
             world.Chunks.TryGetValue(new ChunkPos(pos.X + dx, pos.Z + dz),
                 out nb[(dz + 1) * 3 + (dx + 1)]);
-        
-        var self = nb[4] ?? throw new InvalidOperationException($"Чанк {pos} не найден");
+
+        if (nb[4] == null)
+            return ([], []);
+        var self = nb[4];
         
         // Локальный GetBlock через кеш
         ushort GetBlockCached(int wx, int wy, int wz)
         {
-            if (wy < 0 || wy >= Chunk.SIZE) return 0;
-            int cdx = Utils.FloorDiv(wx, Chunk.SIZE) - pos.X;
-            int cdz = Utils.FloorDiv(wz, Chunk.SIZE) - pos.Z;
+            if (wy < 0 || wy >= Chunk.SIZE_Y) return 0;
+            int cdx = Utils.FloorDiv(wx, Chunk.SIZE_X) - pos.X;
+            int cdz = Utils.FloorDiv(wz, Chunk.SIZE_Z) - pos.Z;
             if (cdx < -1 || cdx > 1 || cdz < -1 || cdz > 1) return 0;
             var chunk = nb[(cdz + 1) * 3 + cdx + 1];
             if (chunk == null) return 0;
-            return chunk.Get(wx - (pos.X + cdx) * Chunk.SIZE, wy, wz - (pos.Z + cdz) * Chunk.SIZE);
+            return chunk.Get(wx - (pos.X + cdx) * Chunk.SIZE_X, wy, wz - (pos.Z + cdz) * Chunk.SIZE_Z);
         }
         
-        int baseX = pos.X * Chunk.SIZE;
-        int baseZ = pos.Z * Chunk.SIZE;
+        int baseX = pos.X * Chunk.SIZE_X;
+        int baseZ = pos.Z * Chunk.SIZE_Z;
 
         List<Vertex> verts = new(4096);
         List<ushort> idxs = new(4096);
         
-        for (int y = 0; y < Chunk.SIZE; y++)
-        for (int z = 0; z < Chunk.SIZE; z++)
-        for (int x = 0; x < Chunk.SIZE; x++)
+        for (int y = 0; y < Chunk.SIZE_Y; y++)
+        for (int z = 0; z < Chunk.SIZE_Z; z++)
+        for (int x = 0; x < Chunk.SIZE_X; x++)
         {
             ushort block = GetBlockCached(baseX + x, y, baseZ + z);
             if (block == 0) continue;

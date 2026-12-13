@@ -1,7 +1,9 @@
 using System.Collections.Concurrent;
 using System.Numerics;
 using Raylib_cs;
+using Serilog;
 using VoxelSharp.API;
+using VoxelSharp.API.Blocks;
 
 namespace VoxelSharp.World;
 
@@ -19,17 +21,44 @@ internal class World
     /// <param name="wy">Позиция по Y в мировых координатах.</param>
     /// <param name="wz">Позиция по Z в мировых координатах.</param>
     /// <param name="loc">Имя блока.</param>
-    /// <param name="queue">Очередь для "грязных" чанков.</param>
-    public void SetBlock(int wx, int wy, int wz, ResourceLocation loc, ConcurrentQueue<ChunkPos> queue)
+    /// <param name="dirtyChunks">Очередь для "грязных" чанков.</param>
+    public void SetBlock(int wx, int wy, int wz, ResourceLocation loc, ConcurrentQueue<ChunkPos> dirtyChunks)
     {
+        SetBlockSimple(wx, wy, wz,
+            loc == Vanilla.BlockAir ? (ushort)0 : BlockRegistry.TryGetId(loc, out var id) ? id : (ushort)0);
+        
+        int lx = wx - Utils.FloorDiv(wx, Chunk.SIZE_X) * Chunk.SIZE_X;
+        int lz = wz - Utils.FloorDiv(wz, Chunk.SIZE_Z) * Chunk.SIZE_Z;
+        var cpos = new ChunkPos(Utils.FloorDiv(wx, Chunk.SIZE_X), Utils.FloorDiv(wz, Chunk.SIZE_Z));
+        
+        dirtyChunks.Enqueue(cpos);
+        if (lx == 0) dirtyChunks.Enqueue(new ChunkPos(cpos.X - 1, cpos.Z));
+        if (lx == 15) dirtyChunks.Enqueue(new ChunkPos(cpos.X + 1, cpos.Z));
+        if (lz == 0) dirtyChunks.Enqueue(new ChunkPos(cpos.X, cpos.Z - 1));
+        if (lz == 15) dirtyChunks.Enqueue(new ChunkPos(cpos.X, cpos.Z + 1));
+    }
+
+    private void SetBlockSimple(int wx, int wy, int wz, ushort id)
+    {
+        if (wy < 0 || wy >= Chunk.SIZE_Y) return;
+        var cpos = new ChunkPos(Utils.FloorDiv(wx, Chunk.SIZE_X), Utils.FloorDiv(wz, Chunk.SIZE_Z));
+        var chunk = GetOrCreate(cpos);
+        
+        int lx = wx - cpos.X * Chunk.SIZE_X;
+        int lz = wz - cpos.Z * Chunk.SIZE_Z;
+
+        var before = chunk.Get(lx, wy, lz);
+        chunk.Set(lx, wy, lz, id);
+        var after = chunk.Get(lx, wy, lz);
+        Log.Debug("SetBlock ({X},{Y},{Z}) {Before}→{After}", wx, wy, wz, before, after);
     }
 
     public ushort GetBlock(int wx, int wy, int wz)
     {
-        if (wy < 0 || wy >= Chunk.SIZE) return 0;
-        var cpos = new ChunkPos(Utils.FloorDiv(wx, Chunk.SIZE), Utils.FloorDiv(wz, Chunk.SIZE));
+        if (wy < 0 || wy >= Chunk.SIZE_Y) return 0;
+        var cpos = new ChunkPos(Utils.FloorDiv(wx, Chunk.SIZE_X), Utils.FloorDiv(wz, Chunk.SIZE_Z));
         if (!Chunks.TryGetValue(cpos, out var chunk)) return 0;
-        return chunk.Get(wx - cpos.X * Chunk.SIZE, wy, wz - cpos.Z * Chunk.SIZE);
+        return chunk.Get(wx - cpos.X * Chunk.SIZE_X, wy, wz - cpos.Z * Chunk.SIZE_Z);
     }
 
 

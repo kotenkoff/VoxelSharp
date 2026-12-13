@@ -12,11 +12,12 @@ internal class Game
     private ConcurrentQueue<ChunkPos> _rebuildRequests = new();
     private ConcurrentQueue<(ChunkPos, List<Vertex> v, List<ushort> i)> _readyMeshes = new();
     private Dictionary<ChunkPos, Mesh> _chunkMeshes = new();
+    private ConcurrentQueue<ChunkPos> _dirtyChunks = new();
 
     public World.World World { get; private set;  } = new();
     private Player.Player _player = new()
     {
-        Position = new Vector3(0.0f, 2.0f, 0.0f),
+        Position = new Vector3(0.0f, 100.0f, 0.0f),
     };
 
     private int _chunksRadius = 3;
@@ -39,6 +40,7 @@ internal class Game
             {
                 if (_rebuildRequests.TryDequeue(out var pos))
                 {
+                    if (!World.Chunks.ContainsKey(pos)) continue;
                     try
                     {
                         var (v, i) = ChunkMesher.BuildMesh(World, pos);
@@ -63,8 +65,15 @@ internal class Game
             while (_readyMeshes.TryDequeue(out var r))
             {
                 if (!World.Chunks.ContainsKey(r.Item1)) continue;
+                
                 if (_chunkMeshes.TryGetValue(r.Item1, out var old))
+                {
                     Raylib.UnloadMesh(old);
+                    _chunkMeshes.Remove(r.Item1);
+                }
+                
+                if (r.v.Count == 0) continue;
+                
                 _chunkMeshes[r.Item1] = MeshUploader.Upload(r.v, r.i);
             }
 
@@ -79,7 +88,11 @@ internal class Game
             World.UpdateChunks(_cam.Position, _chunksRadius, _rebuildRequests, _chunkMeshes);
             
             _player.Update(World, deltaTime, ref _cam, _look);
-            
+            _player.UpdateRaycast(World, _dirtyChunks, ref _cam);
+
+
+            while (_dirtyChunks.TryDequeue(out var c))
+                _rebuildRequests.Enqueue(c);
             
             
             logTimer += deltaTime;

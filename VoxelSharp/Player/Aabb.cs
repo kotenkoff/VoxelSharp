@@ -10,4 +10,7 @@ internal record struct Aabb(Vector3 Min, Vector3 Max)
                a.Min.Y < b.Max.Y && a.Max.Y > b.Min.Y &&
                a.Min.Z < b.Max.Z && a.Max.Z > b.Min.Z;
     }
+
+    public static Aabb GetBlockAabb(int wx, int wy, int wz) => new(
+        new Vector3(wx, wy, wz), new Vector3(wx + 1, wy + 1, wz + 1));
 }

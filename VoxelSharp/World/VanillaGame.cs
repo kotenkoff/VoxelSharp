@@ -4,7 +4,7 @@ using VoxelSharp.API.Blocks;
 
 namespace VoxelSharp.World;
 
-public static class VanillaBlocks
+public static class VanillaGame
 {
     public static void RegisterAll()
     {
@@ -14,6 +14,8 @@ public static class VanillaBlocks
                 ResourceLocation.Parse("vanilla:textures/block1.png"));
             BlockRegistry.RegisterSimple(Vanilla.BlockTest2,
                 ResourceLocation.Parse("vanilla:textures/block2.png"));
+            BlockRegistry.RegisterSimple(Vanilla.BlockDirty,
+                ResourceLocation.Parse("vanilla:textures/dirty.png"));
         }
         catch (Exception e)
         {

@@ -1,5 +1,9 @@
+using System.Collections.Concurrent;
 using System.Numerics;
 using Raylib_cs;
+using Serilog;
+using VoxelSharp.API.Blocks;
+using VoxelSharp.World;
 
 namespace VoxelSharp.Player;
 
@@ -65,6 +69,37 @@ internal class Player
         cam.Position = Position + new Vector3(0, 1.62f, 0);
         CameraController.UpdateCamera(ref cam, dt, canLook);
     }
+
+    public void UpdateRaycast(World.World world, ConcurrentQueue<ChunkPos> dirtyChunks, ref Camera3D cam)
+    {
+        RaycastResult hit;
+
+        Vector3 rayOrigin = cam.Position;
+        Vector3 rayDir = CameraController.GetDirection(ref cam);
+        
+        hit = Raycaster.Raycast(world, rayOrigin, rayDir);
+
+        if (hit.IsHit)
+        {
+            if (Raylib.IsMouseButtonPressed(MouseButton.Left))
+            {
+                //Log.Debug("[PLAYER]: Игрок попал в блок по {X}, {Y}, {Z}", hit.X, hit.Y, hit.Z);
+                world.SetBlock(hit.X, hit.Y, hit.Z, Vanilla.BlockAir, dirtyChunks);
+            }
+            if (Raylib.IsMouseButtonPressed(MouseButton.Right))
+            {
+                int px = hit.X + hit.NormalX;
+                int py = hit.Y + hit.NormalY;
+                int pz = hit.Z + hit.NormalZ;
+                
+                var blockAabb = Aabb.GetBlockAabb(px, py, pz);
+                
+                if (Aabb.Intersects(blockAabb, GetAabb())) return;
+                
+                world.SetBlock(px, py, pz, Vanilla.BlockTest2, dirtyChunks);
+            }
+        }
+    }
     
     
     
@@ -116,8 +151,6 @@ internal class Player
         for (int i = 0; i < steps; i++)
             MoveWithCollision(world, step);
     }
-    
-    
     
     /// <summary>Возвращает <see cref="Aabb"/> коллизии игрока.</summary>
     /// <returns><see cref="Aabb"/> коллизии игрока.</returns>

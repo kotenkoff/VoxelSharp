@@ -35,12 +35,13 @@ internal static class Program
         
         try
         {
-            VanillaBlocks.RegisterAll();
+            VanillaGame.RegisterAll();
             
             var texturePaths = new List<(ResourceLocation id, string path)>
             {
                 (ResourceLocation.Parse("vanilla:textures/block1.png"), "Resources/assets/textures/block1.png"),
-                (ResourceLocation.Parse("vanilla:textures/block2.png"), "Resources/assets/textures/block2.png")
+                (ResourceLocation.Parse("vanilla:textures/block2.png"), "Resources/assets/textures/block2.png"),
+                (ResourceLocation.Parse("vanilla:textures/dirty.png"), "Resources/assets/textures/dirty.png"),
             };
 
             TextureAtlas.Load(texturePaths);
