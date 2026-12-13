@@ -54,7 +54,7 @@ internal class Game
         });
 
         
-        float _logTimer = 0f;
+        float logTimer = 0f;
 
         while (!Raylib.WindowShouldClose())
         {
@@ -75,16 +75,19 @@ internal class Game
                 else Raylib.EnableCursor();
             }
             
-            _player.Update(World, deltaTime, ref _cam, _look);
             
             World.UpdateChunks(_cam.Position, _chunksRadius, _rebuildRequests, _chunkMeshes);
             
-            _logTimer += deltaTime;
-            if (_logTimer > 1f)
+            _player.Update(World, deltaTime, ref _cam, _look);
+            
+            
+            
+            logTimer += deltaTime;
+            if (logTimer > 1f)
             {
-                _logTimer = 0f;
-                Log.Information("[TICK] Pos={P} Vel={V} Grounded={G} Cam={C} Target={T}",
-                    _player.Position, _player.Velocity, _player.IsGrounded, _cam.Position, _cam.Target);
+                logTimer = 0f;
+                /*Log.Information("[TICK] Pos={P} Vel={V} Grounded={G} Cam={C} Target={T}",
+                    _player.Position, _player.Velocity, _player.IsGrounded, _cam.Position, _cam.Target);*/
             }
             
             Raylib.BeginDrawing();

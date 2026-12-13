@@ -3,7 +3,7 @@ namespace VoxelSharp.World;
 internal readonly record struct ChunkPos(int X, int Z)
 {
     public static ChunkPos FromWorld(float worldX, float worldZ) =>
-        new ChunkPos((int)MathF.Floor(worldX), (int)MathF.Floor(worldZ));
+        new((int)MathF.Floor(worldX / Chunk.SIZE), (int)MathF.Floor(worldZ / Chunk.SIZE));
 }
 
 internal static class Utils

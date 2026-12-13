@@ -26,7 +26,7 @@ internal class Player
         Vector3 forward = CameraController.GetDirection(ref cam);
         forward.Y = 0;
         forward = Vector3.Normalize(forward);
-        Vector3 right = Vector3.Cross(Vector3.UnitY, forward);
+        Vector3 right = Vector3.Cross(forward, Vector3.UnitY);
 
         float speed = 5f;
 

@@ -11,7 +11,7 @@ internal static class WorldGenerator
         for (int z = 0; z < Chunk.SIZE; z++)
         for (int x = 0; x < Chunk.SIZE; x++)
         {
-            if (!BlockRegistry.TryGetId(Vanilla.BlockTest2, out var id))
+            if (!BlockRegistry.TryGetId(Vanilla.BlockTest1, out var id))
             {
                 Log.Error("Нет такого блока: '{Block}'", Vanilla.BlockTest2.ToString());
                 break;
