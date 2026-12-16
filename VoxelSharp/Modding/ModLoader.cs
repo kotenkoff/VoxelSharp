@@ -9,6 +9,8 @@ internal static class ModLoader
 {
     private const string ModsDirectory = "Mods";
 
+    private static List<(Manifest manifest, IMod mod, IModContext ctx)> _loadedMods = new();
+
     public static void LoadAll()
     {
         if (!Directory.Exists(ModsDirectory))
@@ -92,11 +94,19 @@ internal static class ModLoader
                 
                 var mod = (IMod)Activator.CreateInstance(entryType)!;
                 mod.OnLoad(context);
+                
+                _loadedMods.Add((manifest, mod, context));
             }
             catch (Exception ex)
             {
                 Log.Error(ex, "[MOD LOADER]: Ошибка загрузки '{Dll}' в папке мода '{Folder}'",  dlls[0], modDirectory);
             }
+        }
+
+        foreach (var (manifest, mod, ctx) in _loadedMods)
+        {
+            if (mod is IModReady ready)
+                ready.OnReady(ctx);
         }
     }
 }

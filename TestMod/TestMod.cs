@@ -2,10 +2,15 @@
 
 namespace TestMod;
 
-public class TestMod : IMod
+public class TestMod : IMod, IModReady
 {
     public void OnLoad(IModContext context)
     {
-        context.Logger.Info("Hello World!");
+        context.Logger.Info("Mod Loaded!");
+    }
+    
+    public void OnReady(IModContext context)
+    {
+        context.Logger.Info("Mod Ready!");
     }
 }
