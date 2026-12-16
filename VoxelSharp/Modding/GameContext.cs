@@ -3,7 +3,7 @@ using Version = VoxelSharp.API.Core.Version;
 
 namespace VoxelSharp.Modding;
 
-public class GameContext(IModLogger modLogger, string modId, string modName, Version version) : IModContext
+internal class GameContext(IModLogger modLogger, string modId, string modName, Version version) : IModContext
 {
     public IModLogger Logger { get; } = modLogger;
     public string ModId { get; } = modId;

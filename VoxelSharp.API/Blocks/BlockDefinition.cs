@@ -1,3 +1,5 @@
+using VoxelSharp.API.Core;
+
 namespace VoxelSharp.API.Blocks;
 
 public class BlockDefinition(ResourceLocation name, TexturesIds ids)

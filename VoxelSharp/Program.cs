@@ -2,6 +2,8 @@
 using Raylib_cs;
 using Serilog;
 using VoxelSharp.API;
+using VoxelSharp.API.Core;
+using VoxelSharp.Assets;
 using VoxelSharp.Core;
 using VoxelSharp.Graphics;
 using VoxelSharp.Modding;
@@ -36,31 +38,12 @@ internal static class Program
         
         try
         {
-            var texturePaths = new List<(ResourceLocation id, string path)>
-            {
-                (ResourceLocation.Parse("vanilla:textures/block1.png"), "Resources/assets/textures/block1.png"),
-                (ResourceLocation.Parse("vanilla:textures/block2.png"), "Resources/assets/textures/block2.png"),
-                (ResourceLocation.Parse("vanilla:textures/dirty.png"), "Resources/assets/textures/dirty.png"),
-                (ResourceLocation.Parse("vanilla:textures/sand.png"), "Resources/assets/textures/sand.png"),
-                (ResourceLocation.Parse("vanilla:textures/snow.png"), "Resources/assets/textures/snow.png"),
-                (ResourceLocation.Parse("vanilla:textures/wood.png"), "Resources/assets/textures/wood.png"),
-                (ResourceLocation.Parse("vanilla:textures/leaves.png"), "Resources/assets/textures/leaves.png"),
-            };
+            var textureList = new List<(ResourceLocation id, string path)>();
 
+            ResourceScanner.ScanForTextures("Resources/assets", textureList, "vanilla");
             
             
-            
-            
-            ModLoader.LoadAll();
-            
-            
-            
-            
-            
-            
-            
-            
-            //TextureAtlas.Load(texturePaths);
+            ModLoader.LoadAll(textureList);
             
             
             
@@ -69,12 +52,21 @@ internal static class Program
             
             
             
+            TextureAtlas.Load(textureList);
             
             
             
-            //VanillaGame.RegisterAll();
-            //_game.Run();
-            //SaveSystem.SaveAll(_game.World);
+            
+            
+            
+            
+            
+            
+            
+            
+            VanillaGame.RegisterAll();
+            _game.Run();
+            SaveSystem.SaveAll(_game.World);
         }
         catch (Exception e)
         {

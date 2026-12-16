@@ -3,6 +3,7 @@ using System.Runtime.InteropServices;
 using Raylib_cs;
 using VoxelSharp.API;
 using VoxelSharp.API.Blocks;
+using VoxelSharp.API.Core;
 using VoxelSharp.Graphics;
 
 namespace VoxelSharp.World;

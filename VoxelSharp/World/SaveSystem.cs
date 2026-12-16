@@ -1,6 +1,8 @@
+using System.IO.Compression;
 using Serilog;
 using VoxelSharp.API;
 using VoxelSharp.API.Blocks;
+using VoxelSharp.API.Core;
 
 namespace VoxelSharp.World;
 
@@ -10,7 +12,7 @@ internal static class SaveSystem
 
     public static void SaveChunk(Chunk chunk)
     {
-        if (!chunk.IsDirty) return;
+        //if (!chunk.IsDirty) return;
         
         Directory.CreateDirectory(SaveDir);
         string path = Path.Combine(SaveDir, $"chunk_{chunk.Pos.X}_{chunk.Pos.Z}.bin");
@@ -27,14 +29,23 @@ internal static class SaveSystem
         }
 
         using var fs = File.Create(path);
+        //using var gs = new GZipStream(fs, CompressionLevel.Optimal);
         using var bw = new BinaryWriter(fs);
         
         bw.Write((ushort)palette.Count);
         foreach (var rl in palette)
             bw.Write(rl.ToString());
 
-        foreach (var blockId in chunk.Blocks)
-            bw.Write(blockId == 0 ? (ushort)0 : idToIndex[blockId]);
+        if (palette.Count < 256)
+        {
+            foreach (var blockId in chunk.Blocks)
+                bw.Write(blockId == 0 ? (byte)0 : (byte)idToIndex[blockId]);
+        }
+        else
+        {
+            foreach (var blockId in chunk.Blocks)
+                bw.Write(blockId == 0 ? (ushort)0 : idToIndex[blockId]);
+        }
     }
 
     public static bool TryLoadChunk(Chunk chunk)
@@ -43,6 +54,7 @@ internal static class SaveSystem
         if (!File.Exists(path)) return false;
         
         using var fs = File.OpenRead(path);
+        //using var gs = new GZipStream(fs, CompressionMode.Decompress);
         using var br = new BinaryReader(fs);
         
         ushort paletteCount = br.ReadUInt16();
@@ -59,13 +71,24 @@ internal static class SaveSystem
             }
         }
 
-        for (int i = 0; i < chunk.Blocks.Length; i++)
+        if (paletteCount < 256)
         {
-            ushort idx = br.ReadUInt16();
-            chunk.Blocks[i] = idx == 0 ? (ushort)0 : paletteIds[idx - 1];
+            for (int i = 0; i < chunk.Blocks.Length; i++)
+            {
+                byte idx = br.ReadByte();
+                chunk.Blocks[i] = idx == 0 ? (ushort)0 : paletteIds[idx - 1];
+            }
+        }
+        else
+        {
+            for (int i = 0; i < chunk.Blocks.Length; i++)
+            {
+                ushort idx = br.ReadUInt16();
+                chunk.Blocks[i] = idx == 0 ? (ushort)0 : paletteIds[idx - 1];
+            }
         }
 
-        chunk.IsDirty = true;
+        //chunk.IsDirty = true;
         
         return true;
     }

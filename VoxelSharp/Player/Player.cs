@@ -3,6 +3,7 @@ using System.Numerics;
 using Raylib_cs;
 using Serilog;
 using VoxelSharp.API.Blocks;
+using VoxelSharp.API.Core;
 using VoxelSharp.World;
 
 namespace VoxelSharp.Player;
@@ -96,7 +97,7 @@ internal class Player
                 
                 if (Aabb.Intersects(blockAabb, GetAabb())) return;
                 
-                world.SetBlock(px, py, pz, Vanilla.BlockTest2, dirtyChunks);
+                world.SetBlock(px, py, pz, ResourceLocation.Parse("testmod:test_block"), dirtyChunks);
             }
         }
     }

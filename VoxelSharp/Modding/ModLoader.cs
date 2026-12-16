@@ -1,7 +1,9 @@
 using System.Reflection;
 using Serilog;
 using VoxelSharp.API.Core;
+using VoxelSharp.Assets;
 using ApiVersion = VoxelSharp.API.Core.Version;
+using ApiResourceLocation = VoxelSharp.API.Core.ResourceLocation;
 
 namespace VoxelSharp.Modding;
 
@@ -9,12 +11,14 @@ internal static class ModLoader
 {
     private const string ModsDirectory = "Mods";
 
-    private static List<(Manifest manifest, IMod mod, IModContext ctx)> _loadedMods = new();
+    
 
-    public static void LoadAll()
+    public static void LoadAll(List<(ApiResourceLocation id, string path)> textureList)
     {
         if (!Directory.Exists(ModsDirectory))
             Directory.CreateDirectory(ModsDirectory);
+        
+        var loadedMods = new List<(Manifest manifest, IMod mod, GameContext ctx)>();
         
         foreach (var modDirectory in Directory.GetDirectories(ModsDirectory))
         {
@@ -95,7 +99,9 @@ internal static class ModLoader
                 var mod = (IMod)Activator.CreateInstance(entryType)!;
                 mod.OnLoad(context);
                 
-                _loadedMods.Add((manifest, mod, context));
+                loadedMods.Add((manifest, mod, context));
+                
+                ResourceScanner.ScanForTextures($"{modDirectory}/assets/", textureList, manifest.Id);
             }
             catch (Exception ex)
             {
@@ -103,7 +109,7 @@ internal static class ModLoader
             }
         }
 
-        foreach (var (manifest, mod, ctx) in _loadedMods)
+        foreach (var (manifest, mod, ctx) in loadedMods)
         {
             if (mod is IModReady ready)
                 ready.OnReady(ctx);

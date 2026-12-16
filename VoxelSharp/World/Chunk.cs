@@ -7,7 +7,7 @@ internal class Chunk(ChunkPos pos)
     public const int SIZE_Z = 16;
     public ChunkPos Pos { get; } = pos;
     public ushort[] Blocks = new ushort[SIZE_X * SIZE_Y * SIZE_Z];
-    public bool IsDirty;
+    //public bool IsDirty;
     
     public int Index(int x, int y, int z) => x + z * SIZE_X + y * SIZE_X * SIZE_Z;
 

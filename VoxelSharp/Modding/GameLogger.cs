@@ -3,7 +3,7 @@ using VoxelSharp.API.Core;
 
 namespace VoxelSharp.Modding;
 
-public class GameLogger(string prefix) : IModLogger
+internal class GameLogger(string prefix) : IModLogger
 {
     public void Info(string message)
     {

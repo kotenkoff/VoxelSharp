@@ -1,7 +1,6 @@
 using System.Collections.Concurrent;
-using VoxelSharp.API.Core;
 
-namespace VoxelSharp.API;
+namespace VoxelSharp.API.Core;
 
 public readonly record struct ResourceLocation(string Namespace, string Path)
 {
@@ -14,8 +13,8 @@ public readonly record struct ResourceLocation(string Namespace, string Path)
 
     public static ResourceLocation Parse(string input, string defaultNamespace)
     {
-        if (_locations.TryGetValue(input, out var value) || 
-            _locations.TryGetValue(defaultNamespace, out value)) return value;
+        string cacheKey = input.Contains(':') ? input : $"{defaultNamespace}:{input}";
+        if (_locations.TryGetValue(cacheKey, out var value)) return value;
 
         if (string.IsNullOrEmpty(input))
             throw new ResourceLocationException("[RESOURCE LOCATION]: Пустой ResourceLocation");

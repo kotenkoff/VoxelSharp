@@ -4,6 +4,7 @@ using Raylib_cs;
 using Serilog;
 using VoxelSharp.API;
 using VoxelSharp.API.Blocks;
+using VoxelSharp.API.Core;
 
 namespace VoxelSharp.World;
 
@@ -48,7 +49,7 @@ internal class World
         int lz = wz - cpos.Z * Chunk.SIZE_Z;
 
         chunk.Set(lx, wy, lz, id);
-        chunk.IsDirty = true;
+        //chunk.IsDirty = true;
     }
 
     public ushort GetBlock(int wx, int wy, int wz)
