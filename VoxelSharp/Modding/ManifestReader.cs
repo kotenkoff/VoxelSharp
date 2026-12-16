@@ -28,8 +28,8 @@ internal static class ManifestReader
 
 internal class Manifest
 {
-    public string Id { get; set; }
-    public string Name { get; set; }
-    public string Version { get; set; }
-    public string Entrypoint { get; set; }
+    public string Id { get; set; } = null!;
+    public string Name { get; set; } = null!;
+    public string Version { get; set; } = null!;
+    public string Entrypoint { get; set; } = null!;
 }

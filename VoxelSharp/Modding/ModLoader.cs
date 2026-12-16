@@ -1,6 +1,6 @@
 using System.Reflection;
 using Serilog;
-
+using VoxelSharp.API.Core;
 using ApiVersion = VoxelSharp.API.Core.Version;
 
 namespace VoxelSharp.Modding;
@@ -37,24 +37,65 @@ internal static class ModLoader
                 "Mod Id - '{ModId}'\nMod Name - '{ModName}'\nMod Version - '{ModVersion}'\nMod Entrypoint - '{Entrypoint}'",
                 manifest.Id, manifest.Name, manifest.Version, manifest.Entrypoint);
 
-            if (!ApiVersion.TryParse(manifest.Version, out var v))
+            if (!ApiVersion.TryParse(manifest.Version, out var modVersion))
             {
                 Log.Error("[MOD LOADER]: Невалидная версия в manifest.json: '{Version}'", manifest.Version);
                 continue;
             }
             
-            Log.Debug("[MOD LOADER]: Версия мода валидна: '{Version}'", v.ToString());
+            Log.Debug("[MOD LOADER]: Версия мода валидна: '{Version}'", modVersion.ToString());
 
 
-            foreach (var file in Directory.GetFiles(modDirectory, "*.dll"))
+            var dlls = Directory.GetFiles(modDirectory, "*.dll");
+            if (dlls.Length == 0)
             {
-                try
+                Log.Debug("[MOD LOADER]: В папке мода '{Folder}' нет ни одной .dll", modDirectory);
+                continue;
+            }
+            if (dlls.Length > 1)
+            {
+                Log.Warning("[MOD LOADER]: В папке мода '{Folder}' больше одной .dll. Пропуск мода", modDirectory);
+                continue;
+            }
+
+            try
+            {
+                var asm = Assembly.LoadFrom(dlls[0]);
+                
+                var entryType = asm.GetType(manifest.Entrypoint);
+                if (entryType == null)
                 {
+                    Log.Error("[MOD LOADER]: Не найден тип '{Type}' в '{Dll}' в папке мода '{Folder}'",
+                        manifest.Entrypoint, dlls[0], modDirectory);
+                    continue;
                 }
-                catch (Exception e)
+                if (!typeof(IMod).IsAssignableFrom(entryType))
                 {
-                    Log.Error(e, "[MOD LOADER]: Ошибка загрузки мода: '{File}'", Path.GetFileName(file));
+                    Log.Error("[MOD LOADER]: Тип '{Type}' в '{Dll}' в папке мода '{Folder}' не реализует 'IMod'",
+                        manifest.Entrypoint, dlls[0], modDirectory);
+                    continue;
                 }
+                if (entryType.IsAbstract || entryType.IsInterface)
+                {
+                    Log.Error(
+                        "[MOD LOADER]: Тип '{Type}' в '{Dll}' в папке мода '{Folder}' абстрактный или это интерфейс",
+                        manifest.Entrypoint, dlls[0], modDirectory);
+                    continue;
+                }
+
+                GameContext context = new(
+                    new GameLogger(manifest.Id),
+                    manifest.Id,
+                    manifest.Name,
+                    modVersion
+                );
+                
+                var mod = (IMod)Activator.CreateInstance(entryType)!;
+                mod.OnLoad(context);
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "[MOD LOADER]: Ошибка загрузки '{Dll}' в папке мода '{Folder}'",  dlls[0], modDirectory);
             }
         }
     }

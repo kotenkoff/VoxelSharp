@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "dgSpecHash": "I5gmRT+spG0=",
+  "dgSpecHash": "3rnniVFcXok=",
   "success": true,
   "projectFilePath": "/home/sergey/RiderProjects/VoxelSharp/VoxelSharp/VoxelSharp.csproj",
   "expectedPackageFiles": [
@@ -8,7 +8,8 @@
     "/home/sergey/.nuget/packages/serilog/4.4.2/serilog.4.4.2.nupkg.sha512",
     "/home/sergey/.nuget/packages/serilog.sinks.console/6.1.2/serilog.sinks.console.6.1.2.nupkg.sha512",
     "/home/sergey/.nuget/packages/tedd.fastnoise/1.0.16/tedd.fastnoise.1.0.16.nupkg.sha512",
-    "/home/sergey/.nuget/packages/microsoft.aspnetcore.app.ref/10.0.14/microsoft.aspnetcore.app.ref.10.0.14.nupkg.sha512"
+    "/home/sergey/.nuget/packages/microsoft.aspnetcore.app.ref/10.0.16/microsoft.aspnetcore.app.ref.10.0.16.nupkg.sha512",
+    "/home/sergey/.nuget/packages/microsoft.netcore.app.host.linux-x64/10.0.16/microsoft.netcore.app.host.linux-x64.10.0.16.nupkg.sha512"
   ],
   "logs": []
 }
