@@ -481,3 +481,7 @@ $RECYCLE.BIN/
 # Vim temporary swap files
 *.swp
 /VoxelSharp/obj
+/VoxelSharp/obj
+/VoxelSharp.API/obj
+*.props
+*.cache

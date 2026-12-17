@@ -12,7 +12,7 @@ internal class Game
     private ConcurrentQueue<ChunkPos> _rebuildRequests = new();
     private ConcurrentQueue<(ChunkPos, List<Vertex> v, List<ushort> i)> _readyMeshes = new();
     private Dictionary<ChunkPos, Mesh> _chunkMeshes = new();
-    private ConcurrentQueue<ChunkPos> _dirtyChunks = new();
+    private ConcurrentDictionary<ChunkPos, byte> _dirtyChunks = new();
 
     public World.World World { get; private set;  } = new();
     private Player.Player _player = new()
@@ -61,6 +61,9 @@ internal class Game
         while (!Raylib.WindowShouldClose())
         {
             float deltaTime = Raylib.GetFrameTime();
+            
+            int screenXCenter = Raylib.GetScreenWidth() / 2;
+            int screenYCenter = Raylib.GetScreenHeight() / 2;
 
             while (_readyMeshes.TryDequeue(out var r))
             {
@@ -91,9 +94,9 @@ internal class Game
             _player.UpdateRaycast(World, _dirtyChunks, ref _cam);
 
 
-            while (_dirtyChunks.TryDequeue(out var c))
-                _rebuildRequests.Enqueue(c);
-            
+            foreach (var pos in _dirtyChunks.Keys)
+                if (_dirtyChunks.TryRemove(pos, out _))
+                    _rebuildRequests.Enqueue(pos);
             
             logTimer += deltaTime;
             if (logTimer > 1f)
@@ -110,9 +113,14 @@ internal class Game
                     Raylib.BeginMode3D(_cam);
                     foreach (var (pos, mesh) in _chunkMeshes)
                         Raylib.DrawMesh(mesh, TextureAtlas.Material, Matrix4x4.Identity);
+
+                    _player.DrawSelection();
                     Raylib.EndMode3D();
                 Raylib.EndBlendMode();
-                
+
+                Raylib.DrawLine(screenXCenter - 10, screenYCenter, screenXCenter + 10, screenYCenter, Color.White);
+                Raylib.DrawLine(screenXCenter, screenYCenter - 10, screenXCenter, screenYCenter + 10, Color.White);
+
                 Raylib.DrawText($"{Raylib.GetFPS()} FPS", 0, 0, 30, Color.Black);
             Raylib.EndDrawing();
         }

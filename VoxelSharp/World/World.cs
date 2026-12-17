@@ -23,7 +23,7 @@ internal class World
     /// <param name="wz">Позиция по Z в мировых координатах.</param>
     /// <param name="loc">Имя блока.</param>
     /// <param name="dirtyChunks">Очередь для "грязных" чанков.</param>
-    public void SetBlock(int wx, int wy, int wz, ResourceLocation loc, ConcurrentQueue<ChunkPos> dirtyChunks)
+    public void SetBlock(int wx, int wy, int wz, ResourceLocation loc, ConcurrentDictionary<ChunkPos, byte> dirtyChunks)
     {
         SetBlockSimple(wx, wy, wz,
             loc == Vanilla.BlockAir ? (ushort)0 : BlockRegistry.TryGetId(loc, out var id) ? id : (ushort)0);
@@ -32,11 +32,11 @@ internal class World
         int lz = wz - Utils.FloorDiv(wz, Chunk.SIZE_Z) * Chunk.SIZE_Z;
         var cpos = new ChunkPos(Utils.FloorDiv(wx, Chunk.SIZE_X), Utils.FloorDiv(wz, Chunk.SIZE_Z));
         
-        dirtyChunks.Enqueue(cpos);
-        if (lx == 0) dirtyChunks.Enqueue(new ChunkPos(cpos.X - 1, cpos.Z));
-        if (lx == 15) dirtyChunks.Enqueue(new ChunkPos(cpos.X + 1, cpos.Z));
-        if (lz == 0) dirtyChunks.Enqueue(new ChunkPos(cpos.X, cpos.Z - 1));
-        if (lz == 15) dirtyChunks.Enqueue(new ChunkPos(cpos.X, cpos.Z + 1));
+        dirtyChunks.TryAdd(cpos, 0);
+        if (lx == 0) dirtyChunks.TryAdd(new ChunkPos(cpos.X - 1, cpos.Z), 0);
+        if (lx == 15) dirtyChunks.TryAdd(new ChunkPos(cpos.X + 1, cpos.Z), 0);
+        if (lz == 0) dirtyChunks.TryAdd(new ChunkPos(cpos.X, cpos.Z - 1), 0);
+        if (lz == 15) dirtyChunks.TryAdd(new ChunkPos(cpos.X, cpos.Z + 1), 0);
     }
 
     private void SetBlockSimple(int wx, int wy, int wz, ushort id)

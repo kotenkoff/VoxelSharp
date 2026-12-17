@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
 using System.Numerics;
 using Raylib_cs;
-using Serilog;
+//using Serilog;
 using VoxelSharp.API.Blocks;
 using VoxelSharp.API.Core;
 using VoxelSharp.World;
@@ -23,6 +23,9 @@ internal class Player
     private float _lastJumpPressTime = -999f;
     private float _elapsed = 0.0f;
 
+    private RaycastResult _currentHit;
+    public ref readonly RaycastResult CurrentHit => ref _currentHit;
+
 
     public void Update(World.World world, float dt, ref Camera3D cam, bool canLook)
     {
@@ -33,7 +36,7 @@ internal class Player
         forward = Vector3.Normalize(forward);
         Vector3 right = Vector3.Cross(forward, Vector3.UnitY);
 
-        float speed = 20f;
+        float speed = 7f;
 
         Vector3 wishDir = Vector3.Zero;
         
@@ -71,27 +74,25 @@ internal class Player
         CameraController.UpdateCamera(ref cam, dt, canLook);
     }
 
-    public void UpdateRaycast(World.World world, ConcurrentQueue<ChunkPos> dirtyChunks, ref Camera3D cam)
+    public void UpdateRaycast(World.World world, ConcurrentDictionary<ChunkPos, byte> dirtyChunks, ref Camera3D cam)
     {
-        RaycastResult hit;
-
         Vector3 rayOrigin = cam.Position;
         Vector3 rayDir = CameraController.GetDirection(ref cam);
         
-        hit = Raycaster.Raycast(world, rayOrigin, rayDir);
+        _currentHit = Raycaster.Raycast(world, rayOrigin, rayDir);
 
-        if (hit.IsHit)
+        if (_currentHit.IsHit)
         {
             if (Raylib.IsMouseButtonPressed(MouseButton.Left))
             {
                 //Log.Debug("[PLAYER]: Игрок попал в блок по {X}, {Y}, {Z}", hit.X, hit.Y, hit.Z);
-                world.SetBlock(hit.X, hit.Y, hit.Z, Vanilla.BlockAir, dirtyChunks);
+                world.SetBlock(_currentHit.X, _currentHit.Y, _currentHit.Z, Vanilla.BlockAir, dirtyChunks);
             }
             if (Raylib.IsMouseButtonPressed(MouseButton.Right))
             {
-                int px = hit.X + hit.NormalX;
-                int py = hit.Y + hit.NormalY;
-                int pz = hit.Z + hit.NormalZ;
+                int px = _currentHit.X + _currentHit.NormalX;
+                int py = _currentHit.Y + _currentHit.NormalY;
+                int pz = _currentHit.Z + _currentHit.NormalZ;
                 
                 var blockAabb = Aabb.GetBlockAabb(px, py, pz);
                 
@@ -100,6 +101,13 @@ internal class Player
                 world.SetBlock(px, py, pz, ResourceLocation.Parse("testmod:test_block"), dirtyChunks);
             }
         }
+    }
+
+    public void DrawSelection()
+    {
+        if (!_currentHit.IsHit) return;
+        Raylib.DrawCubeWires(new Vector3(_currentHit.X + 0.5f, _currentHit.Y + 0.5f, _currentHit.Z + 0.5f),
+                1.001f, 1.001f, 1.001f, Color.Black);
     }
     
     
