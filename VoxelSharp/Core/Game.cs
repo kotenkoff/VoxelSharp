@@ -1,5 +1,7 @@
 using System.Collections.Concurrent;
+using System.Globalization;
 using System.Numerics;
+using System.Text;
 using Raylib_cs;
 using Serilog;
 using VoxelSharp.Graphics;
@@ -58,12 +60,16 @@ internal class Game
         
         float logTimer = 0f;
 
+        var debugTemplate = CompositeFormat.Parse("{0} FPS\nPlayer XYZ - {1:N1}\n{2}");
+        
         while (!Raylib.WindowShouldClose())
         {
             float deltaTime = Raylib.GetFrameTime();
+
+            var input = FrameInput.Capture();
             
-            int screenXCenter = Raylib.GetScreenWidth() / 2;
-            int screenYCenter = Raylib.GetScreenHeight() / 2;
+            int screenWidth = Raylib.GetScreenWidth();
+            int screenHeight = Raylib.GetScreenHeight();
 
             while (_readyMeshes.TryDequeue(out var r))
             {
@@ -90,8 +96,9 @@ internal class Game
             
             World.UpdateChunks(_cam.Position, _chunksRadius, _rebuildRequests, _chunkMeshes);
             
-            _player.Update(World, deltaTime, ref _cam, _look);
-            _player.UpdateRaycast(World, _dirtyChunks, ref _cam);
+            _player.Update(World, deltaTime, ref _cam, ref input, _look);
+            _player.UpdateHotbarInput(ref input);
+            _player.UpdateRaycast(World, _dirtyChunks, ref _cam, ref input);
 
 
             foreach (var pos in _dirtyChunks.Keys)
@@ -118,11 +125,20 @@ internal class Game
                     Raylib.EndMode3D();
                 Raylib.EndBlendMode();
 
-                Raylib.DrawLine(screenXCenter - 10, screenYCenter, screenXCenter + 10, screenYCenter, Color.White);
-                Raylib.DrawLine(screenXCenter, screenYCenter - 10, screenXCenter, screenYCenter + 10, Color.White);
+                //Rlgl.SetLineWidth(1.0f);
+                Raylib.DrawLine(screenWidth / 2 - 5, screenHeight / 2, screenWidth / 2 + 5, 
+                    screenHeight / 2, Color.White);
+                Raylib.DrawLine(screenWidth / 2, screenHeight / 2 - 5, screenWidth / 2, 
+                    screenHeight / 2 + 5, Color.White);
+                
+                _player.DrawHotbar(screenWidth, screenHeight);
 
-                Raylib.DrawText($"{Raylib.GetFPS()} FPS", 0, 0, 30, Color.Black);
+                Raylib.DrawText(
+                    string.Format(CultureInfo.InvariantCulture, debugTemplate, Raylib.GetFPS(), _player.Position,
+                        ChunkPos.FromWorld(_player.Position.X, _player.Position.Z)),
+                    0, 0, 30, Color.Black);
             Raylib.EndDrawing();
+            Rlgl.SetLineWidth(1.0f);
         }
     }
 }

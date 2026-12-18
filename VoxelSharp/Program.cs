@@ -25,7 +25,7 @@ internal static class Program
             .CreateLogger();
         
         Raylib.SetTraceLogLevel(TraceLogLevel.Warning);
-        //Raylib.SetConfigFlags(ConfigFlags.Msaa4xHint);
+        Raylib.SetConfigFlags(ConfigFlags.VSyncHint);
         Raylib.InitWindow(1280, 720, "VoxelSharp");
         Raylib.SetTargetFPS(60);
         Raylib.DisableCursor();

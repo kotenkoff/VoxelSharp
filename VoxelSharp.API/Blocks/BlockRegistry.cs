@@ -63,7 +63,7 @@ public static class BlockRegistry
     /// <param name="loc">Имя блока.</param>
     /// <param name="id">Итоговый id.</param>
     /// <returns><c>true</c> - если блок под таким id существует, <c>false</c> - если такого нет.</returns>
-    public static bool TryGetId(ResourceLocation loc, out ushort id)
+    internal static bool TryGetId(ResourceLocation loc, out ushort id)
     {
         return _byLoc.TryGetValue(loc, out id);
     }

@@ -4,6 +4,8 @@ using Raylib_cs;
 //using Serilog;
 using VoxelSharp.API.Blocks;
 using VoxelSharp.API.Core;
+using VoxelSharp.Core;
+using VoxelSharp.Graphics;
 using VoxelSharp.World;
 
 namespace VoxelSharp.Player;
@@ -25,9 +27,21 @@ internal class Player
 
     private RaycastResult _currentHit;
     public ref readonly RaycastResult CurrentHit => ref _currentHit;
+    
+    
+    private ResourceLocation?[] _hotbar = new ResourceLocation?[9];
+    private byte _selectedSlot = 0;
 
 
-    public void Update(World.World world, float dt, ref Camera3D cam, bool canLook)
+    public Player()
+    {
+        _hotbar[0] = ResourceLocation.Parse("testmod:test_block");
+        _hotbar[1] = Vanilla.BlockTest1;
+        _hotbar[2] = Vanilla.BlockTest2;
+    }
+    
+    
+    public void Update(World.World world, float dt, ref Camera3D cam, ref FrameInput input, bool canLook)
     {
         IsGrounded = false;
 
@@ -40,11 +54,11 @@ internal class Player
 
         Vector3 wishDir = Vector3.Zero;
         
-        if (Raylib.IsKeyDown(KeyboardKey.W)) wishDir.Z += 1f;
-        if (Raylib.IsKeyDown(KeyboardKey.S)) wishDir.Z -= 1f;
-        if (Raylib.IsKeyDown(KeyboardKey.D)) wishDir.X += 1f;
-        if (Raylib.IsKeyDown(KeyboardKey.A)) wishDir.X -= 1f;
-        if (Raylib.IsKeyDown(KeyboardKey.LeftShift)) speed *= 1.5f;
+        if (input.W) wishDir.Z += 1f;
+        if (input.S) wishDir.Z -= 1f;
+        if (input.D) wishDir.X += 1f;
+        if (input.A) wishDir.X -= 1f;
+        if (input.LeftShift) speed *= 1.5f;
         
         wishDir = (forward * wishDir.Z) + (right * wishDir.X);
         if (wishDir != Vector3.Zero) wishDir = Vector3.Normalize(wishDir);
@@ -55,7 +69,7 @@ internal class Player
         Velocity.Y -= Physics.GRAVITY * dt;
 
         _elapsed += dt;
-        if (Raylib.IsKeyPressed(KeyboardKey.Space))
+        if (input.SpacePressed)
             _lastJumpPressTime = _elapsed;
 
         if (_elapsed - _lastJumpPressTime < .1f && _elapsed - _lastGroundedTime < .1f)
@@ -71,10 +85,10 @@ internal class Player
             _lastGroundedTime = _elapsed;
         
         cam.Position = Position + new Vector3(0, 1.62f, 0);
-        CameraController.UpdateCamera(ref cam, dt, canLook);
+        CameraController.UpdateCamera(ref cam, dt, ref input, canLook);
     }
 
-    public void UpdateRaycast(World.World world, ConcurrentDictionary<ChunkPos, byte> dirtyChunks, ref Camera3D cam)
+    public void UpdateRaycast(World.World world, ConcurrentDictionary<ChunkPos, byte> dirtyChunks, ref Camera3D cam, ref FrameInput input)
     {
         Vector3 rayOrigin = cam.Position;
         Vector3 rayDir = CameraController.GetDirection(ref cam);
@@ -83,12 +97,12 @@ internal class Player
 
         if (_currentHit.IsHit)
         {
-            if (Raylib.IsMouseButtonPressed(MouseButton.Left))
+            if (input.LeftClick)
             {
                 //Log.Debug("[PLAYER]: Игрок попал в блок по {X}, {Y}, {Z}", hit.X, hit.Y, hit.Z);
                 world.SetBlock(_currentHit.X, _currentHit.Y, _currentHit.Z, Vanilla.BlockAir, dirtyChunks);
             }
-            if (Raylib.IsMouseButtonPressed(MouseButton.Right))
+            if (input.RightClick)
             {
                 int px = _currentHit.X + _currentHit.NormalX;
                 int py = _currentHit.Y + _currentHit.NormalY;
@@ -97,17 +111,83 @@ internal class Player
                 var blockAabb = Aabb.GetBlockAabb(px, py, pz);
                 
                 if (Aabb.Intersects(blockAabb, GetAabb())) return;
+
+                var blockId = _hotbar[_selectedSlot];
+                if (blockId == null) return;
                 
-                world.SetBlock(px, py, pz, ResourceLocation.Parse("testmod:test_block"), dirtyChunks);
+                world.SetBlock(px, py, pz, blockId.Value, dirtyChunks);
             }
         }
     }
 
+    public void UpdateHotbarInput(ref FrameInput input)
+    {
+        if (input.One) _selectedSlot = 0;
+        if (input.Two) _selectedSlot = 1;
+        if (input.Three) _selectedSlot = 2;
+        if (input.Four) _selectedSlot = 3;
+        if (input.Five) _selectedSlot = 4;
+        if (input.Six) _selectedSlot = 5;
+        if (input.Seven) _selectedSlot = 6;
+        if (input.Eight) _selectedSlot = 7;
+        if (input.Nine) _selectedSlot = 8;
+        
+        // Колесо мыши — циклично
+        int wheel = (int)Raylib.GetMouseWheelMove();
+        if (wheel != 0)
+            _selectedSlot = (byte)((_selectedSlot + wheel + 9) % 9);
+    }
+    
+    
     public void DrawSelection()
     {
         if (!_currentHit.IsHit) return;
+        
+        Rlgl.SetLineWidth(2.0f);
         Raylib.DrawCubeWires(new Vector3(_currentHit.X + 0.5f, _currentHit.Y + 0.5f, _currentHit.Z + 0.5f),
                 1.001f, 1.001f, 1.001f, Color.Black);
+    }
+
+    public void DrawHotbar(int screenWidth, int screenHeight)
+    {
+        const int slotSize = 48;
+        const int spacing = 4;
+        const int padding = 10;
+        const int totalW = 9 * slotSize + 8 * spacing;
+        
+        int startX = (screenWidth - totalW) / 2;
+        int startY = screenHeight - slotSize - padding;
+
+        for (int i = 0; i < 9; i++)
+        {
+            int x = startX + i * (slotSize + spacing);
+            int y = startY;
+            
+            // Фон слота (полупрозрачный черный)
+            Raylib.DrawRectangle(x, y, slotSize, slotSize, new Color(0, 0, 0, 128));
+            
+            // Рамка: Активный - белая 3px, остальные - серая 1px
+            bool selected = i == _selectedSlot;
+            Color borderColor = selected ? Color.White : new Color(80, 80, 80, 255);
+            Raylib.DrawRectangleLinesEx(new Rectangle(x, y, slotSize, slotSize),
+                selected ? 3 : 1, borderColor);
+            
+            // Иконка блока (если слот не пуст)
+            var blockId = _hotbar[i];
+            if (blockId != null && BlockRegistry.TryGetId(blockId.Value, out _))
+            {
+                var def = BlockRegistry.GetDefinition(blockId.Value);
+                var texId = def.TexturesIds.Top;        // Верхняя грань как иконка
+                var srcRect = TextureAtlas.GetPixelRectangle(texId);
+                var dstRect = new Rectangle(x + 4, y + 4, slotSize - 8, slotSize - 8);  // с отступом 4px
+
+                Raylib.DrawTexturePro(TextureAtlas.Texture, srcRect, dstRect, Vector2.Zero, 
+                    0.0f, Color.White);
+            }
+            
+            // Номер слота [1..9]
+            Raylib.DrawText((i + 1).ToString(), x + 3, y + 2, 12, Color.White);
+        }
     }
     
     

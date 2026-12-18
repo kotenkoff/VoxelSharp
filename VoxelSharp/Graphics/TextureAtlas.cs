@@ -10,8 +10,12 @@ internal static class TextureAtlas
     private static Dictionary<ResourceLocation, UvIndex> _byLoc = new();
     
     private static Material _material = Raylib.LoadMaterialDefault();
-    public static Material Material => _material;
+    public static ref readonly Material Material => ref _material;
+    
     private static Texture2D _texture;
+    public static ref readonly Texture2D Texture => ref _texture;
+
+    private static int _atlasWidth, _atlasHeight;
     
     private static readonly ResourceLocation MissingFallback = ResourceLocation.Parse("vanilla:textures/missing.png");
 
@@ -104,6 +108,9 @@ internal static class TextureAtlas
         Raylib.SetMaterialTexture(ref _material, MaterialMapIndex.Albedo,  _texture);
         
         Raylib.UnloadImage(atlasImage);
+        
+        _atlasWidth = atlasWidth;
+        _atlasHeight = atlasHeight;
     }
 
     public static UvIndex GetUv(ResourceLocation id)
@@ -112,6 +119,14 @@ internal static class TextureAtlas
         Log.Warning("[ATLAS]: Нет такой текстуры в атласе: '{Texture}'", id);
         return _byLoc[MissingFallback];
     }
+
+    public static Rectangle GetPixelRectangle(ResourceLocation id)
+    {
+        var uv = GetUv(id);
+        return new Rectangle(uv.U0 * _atlasWidth,  uv.V0 * _atlasHeight, (uv.U1 - uv.U0) * _atlasWidth, (uv.V1 - uv.V0) * _atlasHeight);
+    }
+    
+    
     
     public static void Unload()
     {

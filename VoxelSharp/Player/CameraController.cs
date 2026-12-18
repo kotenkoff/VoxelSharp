@@ -1,18 +1,19 @@
 using System.Numerics;
 using Raylib_cs;
+using VoxelSharp.Core;
 
 namespace VoxelSharp.Player;
 
-public static class CameraController
+internal static class CameraController
 {
     private static float _yaw = 0f;
     private static float _pitch = 0f;
     
-    public static void UpdateCamera(ref Camera3D cam, float deltaTime, bool mouseLook)
+    public static void UpdateCamera(ref Camera3D cam, float deltaTime, ref FrameInput input, bool mouseLook)
     {
         if (mouseLook)
         {
-            Vector2 md = Raylib.GetMouseDelta();
+            Vector2 md = input.MouseDelta;
             const float sensitivity = 0.12f;
             _yaw -= md.X * sensitivity;
             _pitch -= md.Y * sensitivity;
