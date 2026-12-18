@@ -27,11 +27,13 @@ internal class Player
 
     private RaycastResult _currentHit;
     public ref readonly RaycastResult CurrentHit => ref _currentHit;
-    
-    
-    private ResourceLocation?[] _hotbar = new ResourceLocation?[9];
-    private byte _selectedSlot = 0;
 
+
+    private ResourceLocation?[] _hotbar = new ResourceLocation?[9];
+    private int _selectedSlot;
+    
+    private CreativeMenu _creativeMenu = new();
+    
 
     public Player()
     {
@@ -43,6 +45,16 @@ internal class Player
     
     public void Update(World.World world, float dt, ref Camera3D cam, ref FrameInput input, bool canLook)
     {
+        if (input.Esc)
+        {
+            if (_creativeMenu.IsOpen)
+                _creativeMenu.Toggle();
+        }
+        else if (input.MenuPressed) _creativeMenu.Toggle();
+        
+        if (_creativeMenu.IsOpen) _creativeMenu.UpdateInput((int)input.MousePos.X, (int)input.MousePos.Y,
+            ref _selectedSlot, _hotbar);
+        
         IsGrounded = false;
 
         Vector3 forward = CameraController.GetDirection(ref cam);
@@ -53,16 +65,23 @@ internal class Player
         float speed = 7f;
 
         Vector3 wishDir = Vector3.Zero;
-        
-        if (input.W) wishDir.Z += 1f;
-        if (input.S) wishDir.Z -= 1f;
-        if (input.D) wishDir.X += 1f;
-        if (input.A) wishDir.X -= 1f;
-        if (input.LeftShift) speed *= 1.5f;
-        
+
+        if (!_creativeMenu.IsOpen)
+        {
+            if (input.W) wishDir.Z += 1f;
+            if (input.S) wishDir.Z -= 1f;
+            if (input.D) wishDir.X += 1f;
+            if (input.A) wishDir.X -= 1f;
+            if (input.LeftShift) speed *= 1.5f;
+        }
+        else
+        {
+            canLook = false;
+        }
+
         wishDir = (forward * wishDir.Z) + (right * wishDir.X);
         if (wishDir != Vector3.Zero) wishDir = Vector3.Normalize(wishDir);
-        
+
         Velocity.X = wishDir.X * speed;
         Velocity.Z = wishDir.Z * speed;
         
@@ -90,6 +109,8 @@ internal class Player
 
     public void UpdateRaycast(World.World world, ConcurrentDictionary<ChunkPos, byte> dirtyChunks, ref Camera3D cam, ref FrameInput input)
     {
+        if (_creativeMenu.IsOpen) return;
+        
         Vector3 rayOrigin = cam.Position;
         Vector3 rayDir = CameraController.GetDirection(ref cam);
         
@@ -122,6 +143,8 @@ internal class Player
 
     public void UpdateHotbarInput(ref FrameInput input)
     {
+        if (_creativeMenu.IsOpen) return;
+        
         if (input.One) _selectedSlot = 0;
         if (input.Two) _selectedSlot = 1;
         if (input.Three) _selectedSlot = 2;
@@ -189,7 +212,15 @@ internal class Player
             Raylib.DrawText((i + 1).ToString(), x + 3, y + 2, 12, Color.White);
         }
     }
+
+    public void DrawCreativeMenu(int screenWidth, int screenHeight)
+    {
+        _creativeMenu.Draw(screenWidth, screenHeight);
+    }
     
+    
+    
+    public bool IsMenuOpen() => _creativeMenu.IsOpen;
     
     
     public void MoveWithCollision(World.World world, Vector3 delta)

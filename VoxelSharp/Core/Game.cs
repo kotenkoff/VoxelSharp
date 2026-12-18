@@ -5,6 +5,7 @@ using System.Text;
 using Raylib_cs;
 using Serilog;
 using VoxelSharp.Graphics;
+using VoxelSharp.Player;
 using VoxelSharp.World;
 
 namespace VoxelSharp.Core;
@@ -25,6 +26,8 @@ internal class Game
     private int _chunksRadius = 7;
     private bool _look = true;
 
+    private bool _windowShouldClose = false;
+    
     private Camera3D _cam = new()
     {
         Position = new Vector3(30.0f, 25.0f, 30.0f),
@@ -62,7 +65,7 @@ internal class Game
 
         var debugTemplate = CompositeFormat.Parse("{0} FPS\nPlayer XYZ - {1:N1}\n{2}");
         
-        while (!Raylib.WindowShouldClose())
+        while (!_windowShouldClose)
         {
             float deltaTime = Raylib.GetFrameTime();
 
@@ -86,21 +89,16 @@ internal class Game
                 _chunkMeshes[r.Item1] = MeshUploader.Upload(r.v, r.i);
             }
 
-            if (Raylib.IsKeyPressed(KeyboardKey.Tab))
-            {
-                _look = !_look;
-                if (_look) Raylib.DisableCursor();
-                else Raylib.EnableCursor();
-            }
+            if (input.Esc && !_player.IsMenuOpen())
+                _windowShouldClose = true;
             
             
             World.UpdateChunks(_cam.Position, _chunksRadius, _rebuildRequests, _chunkMeshes);
             
             _player.Update(World, deltaTime, ref _cam, ref input, _look);
-            _player.UpdateHotbarInput(ref input);
             _player.UpdateRaycast(World, _dirtyChunks, ref _cam, ref input);
-
-
+            _player.UpdateHotbarInput(ref input);
+            
             foreach (var pos in _dirtyChunks.Keys)
                 if (_dirtyChunks.TryRemove(pos, out _))
                     _rebuildRequests.Enqueue(pos);
@@ -132,6 +130,7 @@ internal class Game
                     screenHeight / 2 + 5, Color.White);
                 
                 _player.DrawHotbar(screenWidth, screenHeight);
+                _player.DrawCreativeMenu(screenWidth, screenHeight);
 
                 Raylib.DrawText(
                     string.Format(CultureInfo.InvariantCulture, debugTemplate, Raylib.GetFPS(), _player.Position,

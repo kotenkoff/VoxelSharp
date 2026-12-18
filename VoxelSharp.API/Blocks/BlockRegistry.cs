@@ -72,4 +72,6 @@ public static class BlockRegistry
     /// <param name="loc">Имя блока.</param>
     /// <returns><c>true</c> - если блок зарегистрирован, <c>false</c> - если нет.</returns>
     public static bool IsRegistered(ResourceLocation loc) => _byLoc.ContainsKey(loc);
+
+    public static IEnumerable<BlockDefinition> GetAll() => _byId.Values;
 }

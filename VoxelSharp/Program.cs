@@ -34,6 +34,8 @@ internal static class Program
             Raylib.SetTraceLogCallback(&LogCustom);
         }
         
+        Raylib.SetExitKey(KeyboardKey.Null);
+        
         //Raylib.ToggleBorderlessWindowed();
         
         try

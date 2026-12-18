@@ -6,6 +6,9 @@ public class BlockDefinition(ResourceLocation name, TexturesIds ids)
 {
     public ResourceLocation Name { get; } = name;
     public TexturesIds TexturesIds { get; } = ids;
+    
+    public string CreativeTab { get; init; } = "vanilla:blocks";
+    public bool IsHidden { get; init; } = false;
 }
 
 public sealed record TexturesIds(ResourceLocation Top, ResourceLocation Bottom, ResourceLocation Side)

@@ -20,6 +20,7 @@ internal readonly struct FrameInput
     public bool LeftClick { get; private init; }
     public bool RightClick { get; private init; }
     public float MouseWheel { get; init; }
+    public Vector2 MousePos { get; init; }
     // Look delta (мышь)
     public Vector2 MouseDelta { get; init; }
     // [1..9]
@@ -32,6 +33,8 @@ internal readonly struct FrameInput
     public bool Seven { get; private init; }
     public bool Eight { get; private init; }
     public bool Nine { get; private init; }
+    // Клавиши
+    public bool Esc { get; private init; }
 
     public static FrameInput Capture()
     {
@@ -49,6 +52,7 @@ internal readonly struct FrameInput
             LeftClick = Raylib.IsMouseButtonPressed(MouseButton.Left),
             RightClick = Raylib.IsMouseButtonPressed(MouseButton.Right),
             MouseWheel = Raylib.GetMouseWheelMove(),
+            MousePos = Raylib.GetMousePosition(),
             MouseDelta = Raylib.GetMouseDelta(),
             One = Raylib.IsKeyPressed(KeyboardKey.One),
             Two = Raylib.IsKeyPressed(KeyboardKey.Two),
@@ -59,6 +63,7 @@ internal readonly struct FrameInput
             Seven = Raylib.IsKeyPressed(KeyboardKey.Seven),
             Eight = Raylib.IsKeyPressed(KeyboardKey.Eight),
             Nine = Raylib.IsKeyPressed(KeyboardKey.Nine),
+            Esc =  Raylib.IsKeyPressed(KeyboardKey.Escape),
         };
     }
 }
