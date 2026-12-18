@@ -58,6 +58,16 @@ public static class BlockRegistry
         
         return result;
     }
+    
+    internal static bool TryGetBlockDefinition(ushort id, out BlockDefinition? blockDef)
+    {
+        bool result = _byId.TryGetValue(id, out var def);
+        
+        if (result) blockDef = def;
+        else blockDef = null;
+        
+        return result;
+    }
 
     /// <summary>Возвращает id блока по его имени.</summary>
     /// <param name="loc">Имя блока.</param>

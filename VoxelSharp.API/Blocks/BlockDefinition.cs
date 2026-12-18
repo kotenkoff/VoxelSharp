@@ -9,6 +9,9 @@ public class BlockDefinition(ResourceLocation name, TexturesIds ids)
     
     public string CreativeTab { get; init; } = "vanilla:blocks";
     public bool IsHidden { get; init; } = false;
+    
+    
+    public IBlockOnBroken? OnBroken { get; init; } = null;
 }
 
 public sealed record TexturesIds(ResourceLocation Top, ResourceLocation Bottom, ResourceLocation Side)

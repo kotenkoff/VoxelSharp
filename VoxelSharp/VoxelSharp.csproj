@@ -31,6 +31,7 @@
   </ItemGroup>
   
   <ItemGroup>
+    <Content Include="bin\Debug\net10.0\Mods\TestMod\assets\TestMod.dll" />
     <Content Include="bin\Debug\net10.0\Mods\TestMod\manifest.json" />
     <Content Include="bin\Debug\net10.0\Mods\TestMod\TestMod.dll" />
   </ItemGroup>

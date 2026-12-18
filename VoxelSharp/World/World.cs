@@ -25,6 +25,15 @@ internal class World
     /// <param name="dirtyChunks">Очередь для "грязных" чанков.</param>
     public void SetBlock(int wx, int wy, int wz, ResourceLocation loc, ConcurrentDictionary<ChunkPos, byte> dirtyChunks)
     {
+        if (loc == Vanilla.BlockAir)
+        {
+            var oldBlockId = GetBlock(wx, wy, wz);
+            if (oldBlockId != 0 && BlockRegistry.TryGetBlockDefinition(oldBlockId, out var blockDef))
+            {
+                blockDef!.OnBroken?.OnBroken(new BlockPos(wx, wy, wz));
+            }
+        }
+        
         SetBlockSimple(wx, wy, wz,
             loc == Vanilla.BlockAir ? (ushort)0 : BlockRegistry.TryGetId(loc, out var id) ? id : (ushort)0);
         
