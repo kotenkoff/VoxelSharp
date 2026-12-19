@@ -1,13 +1,18 @@
 ﻿using VoxelSharp.API.Blocks;
 using VoxelSharp.API.Core;
+using VoxelSharp.API.Events;
 
 namespace TestMod;
 
 public class TestMod : IMod
 {
+    public static IModContext Context { get; private set; } = null!;
+    
     public void OnLoad(IModContext context)
     {
-        Utils.ModContext = context;
+        if (Context != null)
+            throw new InvalidOperationException("TestMod already initialized!");
+        Context = context;
         
         context.Logger.Info("Mod Loaded!");
 
@@ -20,6 +25,15 @@ public class TestMod : IMod
         BlockRegistry.Register(def);
         
         context.Logger.Info("Block registered!");
+
+        ModEvents.BlockBroken += OnBlockBroken;
+    }
+
+
+    private void OnBlockBroken(BlockBrokenArgs blockBrokenArgs)
+    {
+        Context.Logger.Info(
+            $"Block '{blockBrokenArgs.BlockId}' has broken at {blockBrokenArgs.Position.X},{blockBrokenArgs.Position.Y},{blockBrokenArgs.Position.Z}!");
     }
 }
 
@@ -27,11 +41,6 @@ public class TestBlockOnBroken : IBlockOnBroken
 {
     public void OnBroken(BlockPos pos)
     {
-        Utils.ModContext?.Logger.Info($"Block {pos.X},{pos.Y},{pos.Z} has broken!");
+        TestMod.Context.Logger.Info($"Block {pos.X},{pos.Y},{pos.Z} has broken!");
     }
-}
-
-public static class Utils
-{
-    public static IModContext? ModContext { get; set; }
 }

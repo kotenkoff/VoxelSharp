@@ -158,7 +158,7 @@ internal class Player
         // Колесо мыши — циклично
         int wheel = (int)Raylib.GetMouseWheelMove();
         if (wheel != 0)
-            _selectedSlot = (byte)((_selectedSlot + wheel + 9) % 9);
+            _selectedSlot = (byte)((_selectedSlot - wheel + 9) % 9);
     }
     
     

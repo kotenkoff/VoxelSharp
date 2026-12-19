@@ -5,6 +5,7 @@ using Serilog;
 using VoxelSharp.API;
 using VoxelSharp.API.Blocks;
 using VoxelSharp.API.Core;
+using VoxelSharp.API.Events;
 
 namespace VoxelSharp.World;
 
@@ -28,14 +29,27 @@ internal class World
         if (loc == Vanilla.BlockAir)
         {
             var oldBlockId = GetBlock(wx, wy, wz);
-            if (oldBlockId != 0 && BlockRegistry.TryGetBlockDefinition(oldBlockId, out var blockDef))
+            if (oldBlockId != 0 && BlockRegistry.TryGetBlockDefinition(oldBlockId, out var oldDef))
             {
-                blockDef!.OnBroken?.OnBroken(new BlockPos(wx, wy, wz));
+                var args = new BlockBrokenArgs()
+                {
+                    Block = oldDef!,
+                    BlockId = oldDef!.Name,
+                    Cancel = false,
+                    Handled = false,
+                    Position = new BlockPos(wx, wy, wz),
+                };
+                
+                ModEvents.InvokeBlockBroken(args);
+                if (args.Cancel) return;
+                if (!args.Handled) oldDef.OnBroken?.OnBroken(args.Position);
             }
         }
         
         SetBlockSimple(wx, wy, wz,
             loc == Vanilla.BlockAir ? (ushort)0 : BlockRegistry.TryGetId(loc, out var id) ? id : (ushort)0);
+        
+         
         
         int lx = wx - Utils.FloorDiv(wx, Chunk.SIZE_X) * Chunk.SIZE_X;
         int lz = wz - Utils.FloorDiv(wz, Chunk.SIZE_Z) * Chunk.SIZE_Z;
