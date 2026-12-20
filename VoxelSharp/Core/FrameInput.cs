@@ -3,67 +3,60 @@ using Raylib_cs;
 
 namespace VoxelSharp.Core;
 
-internal readonly struct FrameInput
+internal class FrameInput
 {
-    // Held (зажато)
-    public bool W { get; private init; }
-    public bool A { get; private init; }
-    public bool S { get; private init; }
-    public bool D { get; private init; }
-    public bool Space { get; private init; }
-    public bool LeftShift { get; private init; }
-    // Pressed (нажато в этом кадре)
-    public bool SpacePressed { get; init; }
-    public bool MenuPressed { get; init; }
-    public bool CursorTogglePressed { get; init; }
-    // Mouse
-    public bool LeftClick { get; private init; }
-    public bool RightClick { get; private init; }
-    public float MouseWheel { get; init; }
-    public Vector2 MousePos { get; init; }
-    // Look delta (мышь)
-    public Vector2 MouseDelta { get; init; }
-    // [1..9]
-    public bool One { get; private init; }
-    public bool Two { get; private init; }
-    public bool Three { get; private init; }
-    public bool Four { get; private init; }
-    public bool Five { get; private init; }
-    public bool Six { get; private init; }
-    public bool Seven { get; private init; }
-    public bool Eight { get; private init; }
-    public bool Nine { get; private init; }
-    // Клавиши
-    public bool Esc { get; private init; }
+    // Held - каждый кадр
+    public bool W, A, S, D, Space, LeftShift;
+    public Vector2 MouseDelta, MousePosition;
+    public float MouseWheel;
+    
+    // Pressed
+    public bool SpacePressed, MenuPressed, EscPressed, CursorTogglePressed;
+    public bool LeftClick, RightClick;
+    public bool One, Two, Three, Four, Five, Six, Seven, Eight, Nine;
 
-    public static FrameInput Capture()
+
+    public void Update()
     {
-        return new FrameInput()
-        {
-            W = Raylib.IsKeyDown(KeyboardKey.W),
-            A = Raylib.IsKeyDown(KeyboardKey.A),
-            S = Raylib.IsKeyDown(KeyboardKey.S),
-            D = Raylib.IsKeyDown(KeyboardKey.D),
-            Space = Raylib.IsKeyDown(KeyboardKey.Space),
-            LeftShift = Raylib.IsKeyDown(KeyboardKey.LeftShift),
-            SpacePressed = Raylib.IsKeyPressed(KeyboardKey.Space),
-            MenuPressed = Raylib.IsKeyPressed(KeyboardKey.E),
-            CursorTogglePressed = Raylib.IsKeyPressed(KeyboardKey.Tab),
-            LeftClick = Raylib.IsMouseButtonPressed(MouseButton.Left),
-            RightClick = Raylib.IsMouseButtonPressed(MouseButton.Right),
-            MouseWheel = Raylib.GetMouseWheelMove(),
-            MousePos = Raylib.GetMousePosition(),
-            MouseDelta = Raylib.GetMouseDelta(),
-            One = Raylib.IsKeyPressed(KeyboardKey.One),
-            Two = Raylib.IsKeyPressed(KeyboardKey.Two),
-            Three = Raylib.IsKeyPressed(KeyboardKey.Three),
-            Four = Raylib.IsKeyPressed(KeyboardKey.Four),
-            Five = Raylib.IsKeyPressed(KeyboardKey.Five),
-            Six = Raylib.IsKeyPressed(KeyboardKey.Six),
-            Seven = Raylib.IsKeyPressed(KeyboardKey.Seven),
-            Eight = Raylib.IsKeyPressed(KeyboardKey.Eight),
-            Nine = Raylib.IsKeyPressed(KeyboardKey.Nine),
-            Esc =  Raylib.IsKeyPressed(KeyboardKey.Escape),
-        };
+        // Held - перезапись каждый кадр
+        W = Raylib.IsKeyDown(KeyboardKey.W);
+        A = Raylib.IsKeyDown(KeyboardKey.A);
+        S = Raylib.IsKeyDown(KeyboardKey.S);
+        D = Raylib.IsKeyDown(KeyboardKey.D);
+        Space = Raylib.IsKeyDown(KeyboardKey.Space);
+        LeftShift = Raylib.IsKeyDown(KeyboardKey.LeftShift);
+        MouseDelta = Raylib.GetMouseDelta();
+        MousePosition = Raylib.GetMousePosition();
+        MouseWheel = Raylib.GetMouseWheelMove();
+        
+        // Pressed - НЕ сбрасываем, только "накапливаем"
+        if (Raylib.IsKeyPressed(KeyboardKey.Escape)) EscPressed = true;
+        if (Raylib.IsKeyPressed(KeyboardKey.E)) MenuPressed = true;
+        if (Raylib.IsKeyPressed(KeyboardKey.Space)) SpacePressed = true;
+        if (Raylib.IsKeyPressed(KeyboardKey.Tab)) CursorTogglePressed = true;
+        if (Raylib.IsMouseButtonPressed(MouseButton.Left)) LeftClick = true;
+        if (Raylib.IsMouseButtonPressed(MouseButton.Right)) RightClick = true;
+        
+        if (Raylib.IsKeyPressed(KeyboardKey.One)) One = true;
+        if (Raylib.IsKeyPressed(KeyboardKey.Two)) Two = true;
+        if (Raylib.IsKeyPressed(KeyboardKey.Three)) Three = true;
+        if (Raylib.IsKeyPressed(KeyboardKey.Four)) Four = true;
+        if (Raylib.IsKeyPressed(KeyboardKey.Five)) Five = true;
+        if (Raylib.IsKeyPressed(KeyboardKey.Six)) Six = true;
+        if (Raylib.IsKeyPressed(KeyboardKey.Seven)) Seven = true;
+        if (Raylib.IsKeyPressed(KeyboardKey.Eight)) Eight = true;
+        if (Raylib.IsKeyPressed(KeyboardKey.Nine)) Nine = true;
     }
+
+    public void Consume()
+    {
+        SpacePressed = false;
+        MenuPressed = false;
+        EscPressed = false;
+        CursorTogglePressed = false;
+        LeftClick = false;
+        RightClick = false;
+    }
+    
+    public void ConsumeMouseDelta() => MouseDelta = Vector2.Zero;
 }

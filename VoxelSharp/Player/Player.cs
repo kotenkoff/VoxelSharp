@@ -14,6 +14,8 @@ internal class Player
 {
     public Vector3 Position;
     public Vector3 Velocity;
+    
+    public Vector3 PrevPosition;
 
     public const float Width = 0.6f;
     public const float Height = 1.8f;
@@ -34,6 +36,16 @@ internal class Player
     
     private CreativeMenu _creativeMenu = new();
     
+    public Camera3D Camera = new()
+    {
+        FovY = 90f,
+        Position = Vector3.Zero,
+        Projection = CameraProjection.Perspective,
+        Target = new Vector3(0f, 0f, -1f),
+        Up = Vector3.UnitY,
+    };
+    private bool _canLook = true;
+    
 
     public Player()
     {
@@ -43,21 +55,21 @@ internal class Player
     }
     
     
-    public void Update(World.World world, float dt, ref Camera3D cam, ref FrameInput input, bool canLook)
+    public void Update(World.World world, float dt, FrameInput input)
     {
-        if (input.Esc)
+        if (input.EscPressed)
         {
             if (_creativeMenu.IsOpen)
                 _creativeMenu.Toggle();
         }
         else if (input.MenuPressed) _creativeMenu.Toggle();
         
-        if (_creativeMenu.IsOpen) _creativeMenu.UpdateInput((int)input.MousePos.X, (int)input.MousePos.Y,
+        if (_creativeMenu.IsOpen) _creativeMenu.UpdateInput((int)input.MousePosition.X, (int)input.MousePosition.Y,
             ref _selectedSlot, _hotbar);
         
         IsGrounded = false;
 
-        Vector3 forward = CameraController.GetDirection(ref cam);
+        Vector3 forward = CameraController.GetDirection(ref Camera);
         forward.Y = 0;
         forward = Vector3.Normalize(forward);
         Vector3 right = Vector3.Cross(forward, Vector3.UnitY);
@@ -73,10 +85,11 @@ internal class Player
             if (input.D) wishDir.X += 1f;
             if (input.A) wishDir.X -= 1f;
             if (input.LeftShift) speed *= 1.5f;
+            _canLook = true;
         }
         else
         {
-            canLook = false;
+            _canLook = false;
         }
 
         wishDir = (forward * wishDir.Z) + (right * wishDir.X);
@@ -96,6 +109,8 @@ internal class Player
             Velocity.Y = 5f;
             _lastJumpPressTime = -999f;
         }
+
+        PrevPosition = Position;
         
         Vector3 delta = Velocity * dt;
         MoveSwept(world, delta);
@@ -103,16 +118,16 @@ internal class Player
         if (IsGrounded)
             _lastGroundedTime = _elapsed;
         
-        cam.Position = Position + new Vector3(0, 1.62f, 0);
-        CameraController.UpdateCamera(ref cam, dt, ref input, canLook);
+        Camera.Position = Position + new Vector3(0, 1.62f, 0);
+        CameraController.UpdateCamera(ref Camera, input, _canLook);
     }
 
-    public void UpdateRaycast(World.World world, ConcurrentDictionary<ChunkPos, byte> dirtyChunks, ref Camera3D cam, ref FrameInput input)
+    public void UpdateRaycast(World.World world, ConcurrentDictionary<ChunkPos, byte> dirtyChunks, FrameInput input)
     {
         if (_creativeMenu.IsOpen) return;
         
-        Vector3 rayOrigin = cam.Position;
-        Vector3 rayDir = CameraController.GetDirection(ref cam);
+        Vector3 rayOrigin = Camera.Position;
+        Vector3 rayDir = CameraController.GetDirection(ref Camera);
         
         _currentHit = Raycaster.Raycast(world, rayOrigin, rayDir);
 
@@ -141,7 +156,7 @@ internal class Player
         }
     }
 
-    public void UpdateHotbarInput(ref FrameInput input)
+    public void UpdateHotbarInput(FrameInput input)
     {
         if (_creativeMenu.IsOpen) return;
         
@@ -159,6 +174,13 @@ internal class Player
         int wheel = (int)Raylib.GetMouseWheelMove();
         if (wheel != 0)
             _selectedSlot = (byte)((_selectedSlot - wheel + 9) % 9);
+    }
+
+    public void UpdateCamForRender()
+    {
+        var dir = CameraController.GetDirection(ref Camera);
+        Camera.Position = Position + new Vector3(0, 1.62f, 0);
+        Camera.Target = Camera.Position + dir;
     }
     
     
@@ -217,8 +239,7 @@ internal class Player
     {
         _creativeMenu.Draw(screenWidth, screenHeight);
     }
-    
-    
+
     
     public bool IsMenuOpen() => _creativeMenu.IsOpen;
     

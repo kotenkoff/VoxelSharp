@@ -9,7 +9,7 @@ internal static class CameraController
     private static float _yaw = 0f;
     private static float _pitch = 0f;
     
-    public static void UpdateCamera(ref Camera3D cam, float deltaTime, ref FrameInput input, bool mouseLook)
+    public static void UpdateCamera(ref Camera3D cam, FrameInput input, bool mouseLook)
     {
         if (mouseLook)
         {
