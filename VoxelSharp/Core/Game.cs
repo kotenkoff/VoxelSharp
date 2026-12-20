@@ -64,6 +64,9 @@ internal class Game
             float deltaTime = Raylib.GetFrameTime();
             input.Update();
             
+            if (input.EscPressed && !_player.IsMenuOpen)
+                _windowShouldClose = true;
+            
             int screenWidth = Raylib.GetScreenWidth();
             int screenHeight = Raylib.GetScreenHeight();
             
@@ -83,8 +86,7 @@ internal class Game
 
     private void WorldTick(float deltaTime, FrameInput input)
     {
-        if (input.EscPressed && !_player.IsMenuOpen())
-            _windowShouldClose = true;
+        
             
         World.UpdateChunks(_player.Position, _chunksRadius, _rebuildRequests, _chunkMeshes);
         

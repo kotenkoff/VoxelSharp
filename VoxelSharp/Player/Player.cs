@@ -14,8 +14,6 @@ internal class Player
 {
     public Vector3 Position;
     public Vector3 Velocity;
-    
-    public Vector3 PrevPosition;
 
     public const float Width = 0.6f;
     public const float Height = 1.8f;
@@ -35,6 +33,7 @@ internal class Player
     private int _selectedSlot;
     
     private CreativeMenu _creativeMenu = new();
+    public bool IsMenuOpen => _creativeMenu.IsOpen;
     
     public Camera3D Camera = new()
     {
@@ -109,8 +108,6 @@ internal class Player
             Velocity.Y = 5f;
             _lastJumpPressTime = -999f;
         }
-
-        PrevPosition = Position;
         
         Vector3 delta = Velocity * dt;
         MoveSwept(world, delta);
@@ -140,6 +137,11 @@ internal class Player
             }
             if (input.RightClick)
             {
+                /*Console.WriteLine($"RIGHT CLICK: IsHit={_currentHit.IsHit} " +
+                                  $"pos=({_currentHit.X},{_currentHit.Y},{_currentHit.Z}) " +
+                                  $"normal=({_currentHit.NormalX},{_currentHit.NormalY},{_currentHit.NormalZ}) " +
+                                  $"slot={_selectedSlot} block={_hotbar[_selectedSlot]}");*/
+                
                 int px = _currentHit.X + _currentHit.NormalX;
                 int py = _currentHit.Y + _currentHit.NormalY;
                 int pz = _currentHit.Z + _currentHit.NormalZ;
@@ -239,9 +241,6 @@ internal class Player
     {
         _creativeMenu.Draw(screenWidth, screenHeight);
     }
-
-    
-    public bool IsMenuOpen() => _creativeMenu.IsOpen;
     
     
     public void MoveWithCollision(World.World world, Vector3 delta)

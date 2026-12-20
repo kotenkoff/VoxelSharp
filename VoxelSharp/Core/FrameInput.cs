@@ -54,8 +54,19 @@ internal class FrameInput
         MenuPressed = false;
         EscPressed = false;
         CursorTogglePressed = false;
+        
         LeftClick = false;
         RightClick = false;
+        
+        One = false;
+        Two = false;
+        Three = false;
+        Four = false;
+        Five = false;
+        Six = false;
+        Seven = false;
+        Eight = false;
+        Nine = false;
     }
     
     public void ConsumeMouseDelta() => MouseDelta = Vector2.Zero;
