@@ -4,6 +4,7 @@ using System.Numerics;
 using System.Text;
 using Raylib_cs;
 using Serilog;
+using VoxelSharp.API.Items;
 using VoxelSharp.Graphics;
 using VoxelSharp.Player;
 using VoxelSharp.World;
@@ -115,6 +116,13 @@ internal class Game
                 Raylib.BeginMode3D(_player.Camera);
                     foreach (var (pos, mesh) in _chunkMeshes)
                         Raylib.DrawMesh(mesh, TextureAtlas.Material, Matrix4x4.Identity);
+
+                    foreach (var item in World.ItemEntities)
+                    {
+                        var def = ItemRegistry.GetDefinition(item.Stack.ItemId);
+                        Raylib.DrawBillboardRec(_player.Camera, TextureAtlas.Texture,
+                            TextureAtlas.GetPixelRectangle(def.Texture), item.Position, new Vector2(0.4f), Color.White);
+                    }
 
                     _player.DrawSelection();
                 Raylib.EndMode3D();

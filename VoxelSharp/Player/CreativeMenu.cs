@@ -96,7 +96,7 @@ internal class CreativeMenu
         Raylib.DrawText(pageText, (screenWidth - textW) / 2, startY + totalW + 10, 20, Color.White);
     }
 
-    public void UpdateInput(int mx, int my, ref int selectedSlot, ResourceLocation?[] hotbar)
+    public void UpdateInput(int mx, int my, ref int selectedSlot, Identifier?[] hotbar)
     {
         if (!IsOpen) return;
 

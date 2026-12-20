@@ -41,7 +41,7 @@ internal static class Program
         
         try
         {
-            var textureList = new List<(ResourceLocation id, string path)>();
+            var textureList = new List<(Identifier id, string path)>();
 
             ResourceScanner.ScanForTextures("Resources/assets", textureList, "vanilla");
             

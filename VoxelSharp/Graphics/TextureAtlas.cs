@@ -7,7 +7,7 @@ namespace VoxelSharp.Graphics;
 
 internal static class TextureAtlas
 {
-    private static Dictionary<ResourceLocation, UvIndex> _byLoc = new();
+    private static Dictionary<Identifier, UvIndex> _byLoc = new();
     
     private static Material _material = Raylib.LoadMaterialDefault();
     public static ref readonly Material Material => ref _material;
@@ -17,9 +17,9 @@ internal static class TextureAtlas
 
     private static int _atlasWidth, _atlasHeight;
     
-    private static readonly ResourceLocation MissingFallback = ResourceLocation.Parse("vanilla:textures/missing.png");
+    private static readonly Identifier MissingFallback = Identifier.Parse("vanilla:textures/missing.png");
 
-    public static void Load(List<(ResourceLocation id, string path)> texturePaths, int maxWidth = 2048, int padding = 8)
+    public static void Load(List<(Identifier id, string path)> texturePaths, int maxWidth = 2048, int padding = 8)
     {
         _byLoc.Clear();
         var entries = new List<TextureEntity>();
@@ -113,14 +113,14 @@ internal static class TextureAtlas
         _atlasHeight = atlasHeight;
     }
 
-    public static UvIndex GetUv(ResourceLocation id)
+    public static UvIndex GetUv(Identifier id)
     {
         if (_byLoc.TryGetValue(id, out var uv)) return uv;
         Log.Warning("[ATLAS]: Нет такой текстуры в атласе: '{Texture}'", id);
         return _byLoc[MissingFallback];
     }
 
-    public static Rectangle GetPixelRectangle(ResourceLocation id)
+    public static Rectangle GetPixelRectangle(Identifier id)
     {
         var uv = GetUv(id);
         return new Rectangle(uv.U0 * _atlasWidth,  uv.V0 * _atlasHeight, (uv.U1 - uv.U0) * _atlasWidth, (uv.V1 - uv.V0) * _atlasHeight);
@@ -138,7 +138,7 @@ internal static class TextureAtlas
     private class TextureEntity
     {
         public required string Path { get; init; }
-        public ResourceLocation Location { get; init; }
+        public Identifier Location { get; init; }
         public Image Image { get; init; }
         public int X { get; set; }
         public int Y { get; set; }

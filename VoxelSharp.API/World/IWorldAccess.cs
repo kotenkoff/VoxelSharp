@@ -5,9 +5,9 @@ namespace VoxelSharp.API.World;
 
 public interface IWorldAccess
 {
-    public ResourceLocation GetBlock(BlockPos pos);
+    public Identifier GetBlock(BlockPos pos);
     public BlockDefinition? GetBlockDefinition(BlockPos pos);
-    public void SetBlock(BlockPos pos, ResourceLocation block);
+    public void SetBlock(BlockPos pos, Identifier block);
 
     public bool TryGetBlockData<T>(BlockPos pos, out T data) where T : class, IBlockData;
     public void SetBlockData(BlockPos pos, IBlockData data);

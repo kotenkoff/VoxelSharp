@@ -96,7 +96,7 @@ internal static class ChunkMesher
         return (verts, idxs);
     }
     
-    private static void AddFace(ResourceLocation textureId, List<Vertex> verts, List<ushort> idxs,
+    private static void AddFace(Identifier textureId, List<Vertex> verts, List<ushort> idxs,
         Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 normal)
     {
         var color = normal.Y > 0.5f ? new Color(180, 200, 180)

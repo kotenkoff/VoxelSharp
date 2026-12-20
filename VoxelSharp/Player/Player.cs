@@ -31,7 +31,7 @@ internal class Player
     public ref readonly RaycastResult CurrentHit => ref _currentHit;
 
 
-    private ResourceLocation?[] _hotbar = new ResourceLocation?[9];
+    private Identifier?[] _hotbar = new Identifier?[9];
     private int _selectedSlot;
     
     private CreativeMenu _creativeMenu = new();

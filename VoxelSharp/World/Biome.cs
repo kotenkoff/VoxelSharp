@@ -14,11 +14,11 @@ internal enum BiomeType
 internal readonly struct BiomeParams(
     int baseHeight,
     int amplitude,
-    ResourceLocation surface,
-    ResourceLocation subsurface)
+    Identifier surface,
+    Identifier subsurface)
 {
     public readonly int BaseHeight = baseHeight;
     public readonly int Amplitude = amplitude;
-    public readonly ResourceLocation Surface = surface;
-    public readonly ResourceLocation Subsurface = subsurface;
+    public readonly Identifier Surface = surface;
+    public readonly Identifier Subsurface = subsurface;
 }

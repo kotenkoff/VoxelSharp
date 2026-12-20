@@ -14,8 +14,8 @@ public class TestMod : IMod
             throw new InvalidOperationException("TestMod already initialized!");
         Context = context;
         
-        var def = new BlockDefinition(ResourceLocation.Parse("testmod:test_chest"),
-            TexturesIds.Uniform(ResourceLocation.Parse("testmod:textures/test_block.png")))
+        var def = new BlockDefinition(Identifier.Parse("testmod:test_chest"),
+            TexturesIds.Uniform(Identifier.Parse("testmod:textures/test_block.png")))
         {
             DataProvider =  new TestChestDataProvider(),
             OnInteract = new TestChessOnInteract()

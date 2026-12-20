@@ -11,7 +11,7 @@ internal static class ResourceScanner
     /// <param name="list"></param>
     /// <param name="resLocNamespace">Namespace для ResourceLocation текстуры. Путь получается обрезанием пути к текстуре к root.</param>
     /// <param name="pattern"></param>
-    public static void ScanForTextures(string root, List<(ResourceLocation id, string path)> list, string resLocNamespace, string pattern = "*.png")
+    public static void ScanForTextures(string root, List<(Identifier id, string path)> list, string resLocNamespace, string pattern = "*.png")
     {
         try
         {
@@ -20,7 +20,7 @@ internal static class ResourceScanner
 
             foreach (var file in Directory.GetFiles(root, pattern, SearchOption.AllDirectories))
             {
-                list.Add((ResourceLocation.Parse(Path.GetRelativePath(root, file), resLocNamespace), file));
+                list.Add((Identifier.Parse(Path.GetRelativePath(root, file), resLocNamespace), file));
             }
         }
         catch (Exception e)

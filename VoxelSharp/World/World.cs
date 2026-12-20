@@ -6,6 +6,7 @@ using VoxelSharp.API;
 using VoxelSharp.API.Blocks;
 using VoxelSharp.API.Core;
 using VoxelSharp.API.Events;
+using VoxelSharp.API.Items;
 using VoxelSharp.API.World;
 
 namespace VoxelSharp.World;
@@ -16,18 +17,19 @@ internal class World : IWorldAccess
     
     private ConcurrentDictionary<BlockPos, IBlockData> _blocksData = new();
     private ConcurrentDictionary<ChunkPos, byte> _dirtyChunks = new();
+
+    public List<ItemEntity> ItemEntities = new();
     
     private ChunkPos _lastCenter = new(int.MinValue, int.MinValue);
     
     public Chunk GetOrCreate(ChunkPos pos) => Chunks.GetOrAdd(pos, p => new Chunk(p));
-
 
     /// <summary>Ставит указанный блок по указанной позиции. Помечает чанк "грязным" для сохранения.</summary>
     /// <param name="wx">Позиция по X в мировых координатах.</param>
     /// <param name="wy">Позиция по Y в мировых координатах.</param>
     /// <param name="wz">Позиция по Z в мировых координатах.</param>
     /// <param name="loc">Имя блока.</param>
-    public void SetBlock(int wx, int wy, int wz, ResourceLocation loc)
+    public void SetBlock(int wx, int wy, int wz, Identifier loc)
     {
         var oldBlockId = GetBlock(wx, wy, wz);
         var pos = new BlockPos(wx, wy, wz);
@@ -45,7 +47,17 @@ internal class World : IWorldAccess
                 };
                 ModEvents.InvokeBlockBroken(args);
                 if (args.Cancel) return;
-                if (!args.Handled) oldDef.OnBroken?.OnBroken(args.Position);
+                if (!args.Handled)
+                {
+                    oldDef.OnBroken?.OnBroken(args.Position);
+                    if (oldDef.DropsItem != null)
+                        ItemEntities.Add(new ItemEntity()
+                        {
+                            Position = new Vector3(wx + .5f,  wy + .5f, wz + .5f),
+                            Stack = new ItemStack(oldDef.DropsItem.Value, 1),
+                            Age = 0
+                        });
+                }
                 if (oldDef.DataProvider != null) RemoveBlockData(pos);
             }
         }
@@ -110,7 +122,7 @@ internal class World : IWorldAccess
     }
 
 
-    public ResourceLocation GetBlock(BlockPos pos)
+    public Identifier GetBlock(BlockPos pos)
     {
         return BlockRegistry.TryGetBlockDefinition(GetBlock(pos.X, pos.Y, pos.Z), out var def)
             ? def!.Name
@@ -123,7 +135,7 @@ internal class World : IWorldAccess
         return def;
     }
 
-    public void SetBlock(BlockPos pos, ResourceLocation block) => SetBlock(pos.X, pos.Y, pos.Z, block);
+    public void SetBlock(BlockPos pos, Identifier block) => SetBlock(pos.X, pos.Y, pos.Z, block);
 
     public bool TryGetBlockData<T>(BlockPos pos, out T data) where T : class, IBlockData
     {

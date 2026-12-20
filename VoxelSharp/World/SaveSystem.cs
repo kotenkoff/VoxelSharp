@@ -20,7 +20,7 @@ internal static class SaveSystem
         HashSet<ushort> uniqueIds = [.. chunk.Blocks];
         uniqueIds.Remove(0);
         
-        var palette = new List<ResourceLocation>();
+        var palette = new List<Identifier>();
         var idToIndex = new Dictionary<ushort, ushort>();
         foreach (var id in uniqueIds)
         {
@@ -61,7 +61,7 @@ internal static class SaveSystem
         var paletteIds = new ushort[paletteCount];
         for (int i = 0; i < paletteCount; i++)
         {
-            var rl = ResourceLocation.Parse(br.ReadString());
+            var rl = Identifier.Parse(br.ReadString());
             if (BlockRegistry.TryGetId(rl, out var id))
                 paletteIds[i] = id;
             else

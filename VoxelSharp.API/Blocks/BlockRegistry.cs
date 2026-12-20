@@ -7,7 +7,7 @@ namespace VoxelSharp.API.Blocks;
 public static class BlockRegistry
 {
     private static Dictionary<ushort, BlockDefinition> _byId = new();
-    private static Dictionary<ResourceLocation, ushort> _byLoc = new();
+    private static Dictionary<Identifier, ushort> _byLoc = new();
 
     private static ushort _next = 1;
     
@@ -24,14 +24,14 @@ public static class BlockRegistry
     /// <summary>Регистрирует простой блок (с дефолтными параметрами и одинаковой текстурой на всех сторонах).</summary>
     /// <param name="name">Имя нового блока.</param>
     /// <param name="allTexture">Текстура для всех сторон блока.</param>
-    public static void RegisterSimple(ResourceLocation name, ResourceLocation allTexture) =>
+    public static void RegisterSimple(Identifier name, Identifier allTexture) =>
         Register(new BlockDefinition(name, TexturesIds.Uniform(allTexture)));
 
     /// <summary>Возвращает <see cref="BlockDefinition"/> блока по его имени.</summary>
     /// <param name="rl">Имя блока.</param>
     /// <returns><see cref="BlockDefinition"/> блока.</returns>
     /// <exception cref="BlockRegistryException">Если указанного блока нет в регистре.</exception>
-    public static BlockDefinition GetDefinition(ResourceLocation rl)
+    public static BlockDefinition GetDefinition(Identifier rl)
     {
         if (!_byLoc.TryGetValue(rl, out var id))
             throw new BlockRegistryException($"Блок '{rl.ToString()}' отсутствует в регистре");
@@ -49,7 +49,7 @@ public static class BlockRegistry
     /// <param name="loc">Имя блока.</param>
     /// <param name="blockDef">Итоговое определение.</param>
     /// <returns><c>true</c> - если blockDef не <c>null</c>, <c>false</c> - если blockDef <c>null</c>.</returns>
-    public static bool TryGetBlockDefinition(ResourceLocation loc, out BlockDefinition? blockDef)
+    public static bool TryGetBlockDefinition(Identifier loc, out BlockDefinition? blockDef)
     {
         var result = _byLoc.TryGetValue(loc, out var id);
 
@@ -73,7 +73,7 @@ public static class BlockRegistry
     /// <param name="loc">Имя блока.</param>
     /// <param name="id">Итоговый id.</param>
     /// <returns><c>true</c> - если блок под таким id существует, <c>false</c> - если такого нет.</returns>
-    internal static bool TryGetId(ResourceLocation loc, out ushort id)
+    internal static bool TryGetId(Identifier loc, out ushort id)
     {
         return _byLoc.TryGetValue(loc, out id);
     }
@@ -81,7 +81,7 @@ public static class BlockRegistry
     /// <summary>Зарегистрирован ли указанный блок?</summary>
     /// <param name="loc">Имя блока.</param>
     /// <returns><c>true</c> - если блок зарегистрирован, <c>false</c> - если нет.</returns>
-    public static bool IsRegistered(ResourceLocation loc) => _byLoc.ContainsKey(loc);
+    public static bool IsRegistered(Identifier loc) => _byLoc.ContainsKey(loc);
 
     public static IEnumerable<BlockDefinition> GetAll() => _byId.Values;
 }

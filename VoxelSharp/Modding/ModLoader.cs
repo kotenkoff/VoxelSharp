@@ -3,7 +3,6 @@ using Serilog;
 using VoxelSharp.API.Core;
 using VoxelSharp.Assets;
 using ApiVersion = VoxelSharp.API.Core.Version;
-using ApiResourceLocation = VoxelSharp.API.Core.ResourceLocation;
 
 namespace VoxelSharp.Modding;
 
@@ -13,7 +12,7 @@ internal static class ModLoader
 
     
 
-    public static void LoadAll(List<(ApiResourceLocation id, string path)> textureList)
+    public static void LoadAll(List<(Identifier id, string path)> textureList)
     {
         if (!Directory.Exists(ModsDirectory))
             Directory.CreateDirectory(ModsDirectory);
