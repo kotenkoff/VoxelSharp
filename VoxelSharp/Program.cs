@@ -8,6 +8,7 @@ using VoxelSharp.Core;
 using VoxelSharp.Graphics;
 using VoxelSharp.Modding;
 using VoxelSharp.World;
+using VoxelSharp.World.VanillaWorld;
 
 namespace VoxelSharp;
 

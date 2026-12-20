@@ -1,8 +1,6 @@
-using Serilog;
 using Tedd.FastNoise;
-using VoxelSharp.API;
 using VoxelSharp.API.Blocks;
-using VoxelSharp.API.Core;
+using ApiResourceLocation = VoxelSharp.API.Core.ResourceLocation;
 
 namespace VoxelSharp.World;
 
@@ -202,7 +200,7 @@ internal static class WorldGenerator
     
     
     // Утилиты
-    private static ushort IdOf(ResourceLocation loc) =>
+    private static ushort IdOf(ApiResourceLocation loc) =>
         BlockRegistry.TryGetId(loc, out var id) ? id : (ushort)0;
     
     // Детерминированный хеш

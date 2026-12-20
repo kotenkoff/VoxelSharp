@@ -1,9 +1,10 @@
 using Serilog;
-using VoxelSharp.API;
 using VoxelSharp.API.Blocks;
 using VoxelSharp.API.Core;
 
-namespace VoxelSharp.World;
+using ResLoc = VoxelSharp.API.Core.ResourceLocation;
+
+namespace VoxelSharp.World.VanillaWorld;
 
 public static class VanillaGame
 {
@@ -23,8 +24,15 @@ public static class VanillaGame
                 ResourceLocation.Parse("vanilla:textures/snow.png"));
             BlockRegistry.RegisterSimple(Vanilla.BlockWood,
                 ResourceLocation.Parse("vanilla:textures/wood.png"));
-            BlockRegistry.RegisterSimple(Vanilla.BlockLeaves
-            , ResourceLocation.Parse("vanilla:textures/leaves.png"));
+            BlockRegistry.RegisterSimple(Vanilla.BlockLeaves,
+                ResourceLocation.Parse("vanilla:textures/leaves.png"));
+
+            var chestDef = new BlockDefinition(Vanilla.BlockChest,
+                TexturesIds.Uniform(ResLoc.Parse("vanilla:textures/chest.png")))
+            {
+                DataProvider =  new ChestDataProvider()
+            };
+            BlockRegistry.Register(chestDef);
         }
         catch (Exception e)
         {

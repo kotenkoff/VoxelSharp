@@ -1,12 +1,14 @@
 using System.Collections.Concurrent;
 using System.Numerics;
 using Raylib_cs;
+using Serilog;
 //using Serilog;
 using VoxelSharp.API.Blocks;
 using VoxelSharp.API.Core;
 using VoxelSharp.Core;
 using VoxelSharp.Graphics;
 using VoxelSharp.World;
+using VoxelSharp.World.VanillaWorld;
 
 namespace VoxelSharp.Player;
 
@@ -119,7 +121,7 @@ internal class Player
         CameraController.UpdateCamera(ref Camera, input, _canLook);
     }
 
-    public void UpdateRaycast(World.World world, ConcurrentDictionary<ChunkPos, byte> dirtyChunks, FrameInput input)
+    public void UpdateRaycast(World.World world, FrameInput input)
     {
         if (_creativeMenu.IsOpen) return;
         
@@ -133,7 +135,7 @@ internal class Player
             if (input.LeftClick)
             {
                 //Log.Debug("[PLAYER]: Игрок попал в блок по {X}, {Y}, {Z}", hit.X, hit.Y, hit.Z);
-                world.SetBlock(_currentHit.X, _currentHit.Y, _currentHit.Z, Vanilla.BlockAir, dirtyChunks);
+                world.SetBlock(_currentHit.X, _currentHit.Y, _currentHit.Z, Vanilla.BlockAir);
             }
             if (input.RightClick)
             {
@@ -150,10 +152,15 @@ internal class Player
                 
                 if (Aabb.Intersects(blockAabb, GetAabb())) return;
 
-                var blockId = _hotbar[_selectedSlot];
-                if (blockId == null) return;
-                
-                world.SetBlock(px, py, pz, blockId.Value, dirtyChunks);
+                var blockLoc = _hotbar[_selectedSlot];
+                if (blockLoc == null) return;
+
+                var newDef = BlockRegistry.GetDefinition(blockLoc.Value);
+
+                if (newDef.OnInteract != null)
+                    newDef.OnInteract.OnInteract(world, new BlockPos(px, py, pz));
+                else
+                    world.SetBlock(px, py, pz, blockLoc.Value);
             }
         }
     }

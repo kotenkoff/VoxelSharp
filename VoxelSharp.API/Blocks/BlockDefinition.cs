@@ -12,7 +12,13 @@ public class BlockDefinition(ResourceLocation name, TexturesIds ids)
     
     
     public IBlockOnBroken? OnBroken { get; init; } = null;
+    public IBlockOnPlaced? OnPlaced { get; init; } = null;
+    public IBlockOnInteract? OnInteract { get; init; } = null;
+    
+    
+    public IBlockDataProvider? DataProvider { get; init; } = null;
 }
+
 
 public sealed record TexturesIds(ResourceLocation Top, ResourceLocation Bottom, ResourceLocation Side)
 {

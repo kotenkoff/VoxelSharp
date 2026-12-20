@@ -12,4 +12,5 @@ public static class Vanilla
     public static readonly ResourceLocation BlockSnow = ResourceLocation.Parse("vanilla:snow");
     public static readonly ResourceLocation BlockWood = ResourceLocation.Parse("vanilla:wood");
     public static readonly ResourceLocation BlockLeaves = ResourceLocation.Parse("vanilla:leaves");
+    public static readonly ResourceLocation BlockChest = ResourceLocation.Parse("vanilla:chest");
 }

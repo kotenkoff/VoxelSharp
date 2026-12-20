@@ -15,7 +15,6 @@ internal class Game
     private ConcurrentQueue<ChunkPos> _rebuildRequests = new();
     private ConcurrentQueue<(ChunkPos, List<Vertex> v, List<ushort> i)> _readyMeshes = new();
     private Dictionary<ChunkPos, Mesh> _chunkMeshes = new();
-    private ConcurrentDictionary<ChunkPos, byte> _dirtyChunks = new();
 
     public World.World World { get; private set;  } = new();
     private Player.Player _player = new()
@@ -72,7 +71,7 @@ internal class Game
             
             
             _player.Update(World, deltaTime, input);
-            _player.UpdateRaycast(World, _dirtyChunks, input);
+            _player.UpdateRaycast(World, input);
             _player.UpdateHotbarInput(input);
             input.ConsumeMouseDelta();
             
@@ -86,14 +85,8 @@ internal class Game
 
     private void WorldTick(float deltaTime, FrameInput input)
     {
-        
-            
         World.UpdateChunks(_player.Position, _chunksRadius, _rebuildRequests, _chunkMeshes);
-        
-            
-        foreach (var pos in _dirtyChunks.Keys)
-            if (_dirtyChunks.TryRemove(pos, out _))
-                _rebuildRequests.Enqueue(pos);
+        World.FlushDirtyChunks(_rebuildRequests);
     }
 
     private void Render(int screenWidth, int screenHeight)

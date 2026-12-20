@@ -44,3 +44,24 @@ public class TestBlockOnBroken : IBlockOnBroken
         TestMod.Context.Logger.Info($"Block {pos.X},{pos.Y},{pos.Z} has broken!");
     }
 }
+
+public class TestChestData : IBlockData
+{
+    public void Write(BinaryWriter writer)
+    {
+        throw new NotImplementedException();
+    }
+
+    public void Read(BinaryReader reader)
+    {
+        throw new NotImplementedException();
+    }
+}
+
+public class TestChestDataProvider : IBlockDataProvider
+{
+    public IBlockData CreateNew()
+    {
+        return new TestChestData();
+    }
+}

@@ -6,12 +6,16 @@ using VoxelSharp.API;
 using VoxelSharp.API.Blocks;
 using VoxelSharp.API.Core;
 using VoxelSharp.API.Events;
+using VoxelSharp.API.World;
 
 namespace VoxelSharp.World;
 
-internal class World
+internal class World : IWorldAccess
 {
     public ConcurrentDictionary<ChunkPos, Chunk> Chunks = new();
+    
+    private ConcurrentDictionary<BlockPos, IBlockData> _blocksData = new();
+    private ConcurrentDictionary<ChunkPos, byte> _dirtyChunks = new();
     
     private ChunkPos _lastCenter = new(int.MinValue, int.MinValue);
     
@@ -23,27 +27,49 @@ internal class World
     /// <param name="wy">Позиция по Y в мировых координатах.</param>
     /// <param name="wz">Позиция по Z в мировых координатах.</param>
     /// <param name="loc">Имя блока.</param>
-    /// <param name="dirtyChunks">Очередь для "грязных" чанков.</param>
-    public void SetBlock(int wx, int wy, int wz, ResourceLocation loc, ConcurrentDictionary<ChunkPos, byte> dirtyChunks)
+    public void SetBlock(int wx, int wy, int wz, ResourceLocation loc)
     {
+        var oldBlockId = GetBlock(wx, wy, wz);
+        var pos = new BlockPos(wx, wy, wz);
+
         if (loc == Vanilla.BlockAir)
         {
-            var oldBlockId = GetBlock(wx, wy, wz);
+            // Ломание
             if (oldBlockId != 0 && BlockRegistry.TryGetBlockDefinition(oldBlockId, out var oldDef))
             {
                 var args = new BlockBrokenArgs()
                 {
                     Block = oldDef!,
                     BlockId = oldDef!.Name,
-                    Cancel = false,
-                    Handled = false,
-                    Position = new BlockPos(wx, wy, wz),
+                    Position = pos
                 };
-                
                 ModEvents.InvokeBlockBroken(args);
                 if (args.Cancel) return;
                 if (!args.Handled) oldDef.OnBroken?.OnBroken(args.Position);
+                if (oldDef.DataProvider != null) RemoveBlockData(pos);
             }
+        }
+        else
+        {
+            // Постановка
+            if (!BlockRegistry.TryGetId(loc, out var newId) ||
+                !BlockRegistry.TryGetBlockDefinition(newId, out var newDef)) return;
+
+            if (oldBlockId != 0 && BlockRegistry.TryGetBlockDefinition(oldBlockId, out var oldDef))
+            {
+                oldDef!.OnBroken?.OnBroken(pos);
+                if (oldDef.DataProvider != null) RemoveBlockData(pos);
+            }
+
+            var args = new BlockPlacedArgs()
+            {
+                Block = newDef!,
+                BlockId = newDef!.Name,
+                Position = pos
+            };
+            ModEvents.InvokeBlockPlaced(args);
+            newDef.OnPlaced?.OnPlaced(args.Position);
+            if (newDef.DataProvider != null) SetBlockData(pos, newDef.DataProvider.CreateNew());
         }
         
         SetBlockSimple(wx, wy, wz,
@@ -55,11 +81,11 @@ internal class World
         int lz = wz - Utils.FloorDiv(wz, Chunk.SIZE_Z) * Chunk.SIZE_Z;
         var cpos = new ChunkPos(Utils.FloorDiv(wx, Chunk.SIZE_X), Utils.FloorDiv(wz, Chunk.SIZE_Z));
         
-        dirtyChunks.TryAdd(cpos, 0);
-        if (lx == 0) dirtyChunks.TryAdd(new ChunkPos(cpos.X - 1, cpos.Z), 0);
-        if (lx == 15) dirtyChunks.TryAdd(new ChunkPos(cpos.X + 1, cpos.Z), 0);
-        if (lz == 0) dirtyChunks.TryAdd(new ChunkPos(cpos.X, cpos.Z - 1), 0);
-        if (lz == 15) dirtyChunks.TryAdd(new ChunkPos(cpos.X, cpos.Z + 1), 0);
+        _dirtyChunks.TryAdd(cpos, 0);
+        if (lx == 0) _dirtyChunks.TryAdd(new ChunkPos(cpos.X - 1, cpos.Z), 0);
+        if (lx == 15) _dirtyChunks.TryAdd(new ChunkPos(cpos.X + 1, cpos.Z), 0);
+        if (lz == 0) _dirtyChunks.TryAdd(new ChunkPos(cpos.X, cpos.Z - 1), 0);
+        if (lz == 15) _dirtyChunks.TryAdd(new ChunkPos(cpos.X, cpos.Z + 1), 0);
     }
 
     private void SetBlockSimple(int wx, int wy, int wz, ushort id)
@@ -82,6 +108,37 @@ internal class World
         if (!Chunks.TryGetValue(cpos, out var chunk)) return 0;
         return chunk.Get(wx - cpos.X * Chunk.SIZE_X, wy, wz - cpos.Z * Chunk.SIZE_Z);
     }
+
+
+    public ResourceLocation GetBlock(BlockPos pos)
+    {
+        return BlockRegistry.TryGetBlockDefinition(GetBlock(pos.X, pos.Y, pos.Z), out var def)
+            ? def!.Name
+            : Vanilla.BlockAir;
+    }
+
+    public BlockDefinition? GetBlockDefinition(BlockPos pos)
+    {
+        BlockRegistry.TryGetBlockDefinition(GetBlock(pos.X, pos.Y, pos.Z), out var def);
+        return def;
+    }
+
+    public void SetBlock(BlockPos pos, ResourceLocation block) => SetBlock(pos.X, pos.Y, pos.Z, block);
+
+    public bool TryGetBlockData<T>(BlockPos pos, out T data) where T : class, IBlockData
+    {
+        if (_blocksData.TryGetValue(pos, out var raw) && raw is T typed)
+        {
+            data = typed;
+            return true;
+        }
+        data = null!;
+        return false;
+    }
+
+    public void SetBlockData(BlockPos pos, IBlockData data) => _blocksData[pos] = data;
+    
+    public void RemoveBlockData(BlockPos pos) => _blocksData.Remove(pos, out _);
 
 
     public void UpdateChunks(Vector3 camPos, int radius, ConcurrentQueue<ChunkPos> rebuildQueue,
@@ -128,5 +185,12 @@ internal class World
         }
         
         _lastCenter = center;
+    }
+
+    public void FlushDirtyChunks(ConcurrentQueue<ChunkPos> into)
+    {
+        foreach (var pos in _dirtyChunks.Keys)
+            if (_dirtyChunks.TryRemove(pos, out var chunk))
+                into.Enqueue(pos);
     }
 }

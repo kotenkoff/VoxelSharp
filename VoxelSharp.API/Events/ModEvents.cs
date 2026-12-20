@@ -17,8 +17,8 @@ public class BlockBrokenArgs
     public required BlockPos Position { get; init; }
     public required BlockDefinition Block { get; init; }
     public required ResourceLocation BlockId { get; init; }
-    public bool Cancel { get; set; }
-    public bool Handled { get; set; }
+    public bool Cancel { get; set; } = false;
+    public bool Handled { get; set; } = false;
 }
 
 public class BlockPlacedArgs
@@ -26,6 +26,4 @@ public class BlockPlacedArgs
     public required BlockPos Position { get; init; }
     public required BlockDefinition Block { get; init; }
     public required ResourceLocation BlockId { get; init; }
-    public bool Cancel { get; set; }
-    public bool Handled { get; set; }
 }
