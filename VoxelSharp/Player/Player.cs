@@ -46,16 +46,8 @@ internal class Player
         Up = Vector3.UnitY,
     };
     private bool _canLook = true;
-    
 
-    public Player()
-    {
-        _hotbar[0] = ResourceLocation.Parse("testmod:test_block");
-        _hotbar[1] = Vanilla.BlockTest1;
-        _hotbar[2] = Vanilla.BlockTest2;
-    }
-    
-    
+
     public void Update(World.World world, float dt, FrameInput input)
     {
         if (input.EscPressed)
@@ -139,10 +131,14 @@ internal class Player
             }
             if (input.RightClick)
             {
-                /*Console.WriteLine($"RIGHT CLICK: IsHit={_currentHit.IsHit} " +
-                                  $"pos=({_currentHit.X},{_currentHit.Y},{_currentHit.Z}) " +
-                                  $"normal=({_currentHit.NormalX},{_currentHit.NormalY},{_currentHit.NormalZ}) " +
-                                  $"slot={_selectedSlot} block={_hotbar[_selectedSlot]}");*/
+                var oldDef = BlockRegistry.GetDefinition(world.GetBlock(_currentHit.X, 
+                    _currentHit.Y, _currentHit.Z));
+                if (!input.LeftControl && oldDef.OnInteract != null)
+                {
+                    oldDef.OnInteract.OnInteract(world, new BlockPos(_currentHit.X, _currentHit.Y, _currentHit.Z));
+                    return;
+                }
+                
                 
                 int px = _currentHit.X + _currentHit.NormalX;
                 int py = _currentHit.Y + _currentHit.NormalY;
@@ -155,12 +151,7 @@ internal class Player
                 var blockLoc = _hotbar[_selectedSlot];
                 if (blockLoc == null) return;
 
-                var newDef = BlockRegistry.GetDefinition(blockLoc.Value);
-
-                if (newDef.OnInteract != null)
-                    newDef.OnInteract.OnInteract(world, new BlockPos(px, py, pz));
-                else
-                    world.SetBlock(px, py, pz, blockLoc.Value);
+                world.SetBlock(px, py, pz, blockLoc.Value);
             }
         }
     }

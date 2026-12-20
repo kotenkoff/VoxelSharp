@@ -30,7 +30,8 @@ public static class VanillaGame
             var chestDef = new BlockDefinition(Vanilla.BlockChest,
                 TexturesIds.Uniform(ResLoc.Parse("vanilla:textures/chest.png")))
             {
-                DataProvider =  new ChestDataProvider()
+                DataProvider =  new ChestDataProvider(),
+                OnInteract = new ChestOnInteract()
             };
             BlockRegistry.Register(chestDef);
         }

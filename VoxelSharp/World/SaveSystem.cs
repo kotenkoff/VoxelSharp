@@ -66,7 +66,7 @@ internal static class SaveSystem
                 paletteIds[i] = id;
             else
             {
-                Log.Warning("Неизвестный блок '{Block}' в сохранении, использование воздуха", rl.ToString());
+                Log.Warning("[SAVE SYSTEM]: Неизвестный блок '{Block}' в сохранении, использование воздуха", rl.ToString());
                 paletteIds[i] = 0;
             }
         }

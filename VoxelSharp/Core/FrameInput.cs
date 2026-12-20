@@ -6,7 +6,7 @@ namespace VoxelSharp.Core;
 internal class FrameInput
 {
     // Held - каждый кадр
-    public bool W, A, S, D, Space, LeftShift;
+    public bool W, A, S, D, Space, LeftShift, LeftControl;
     public Vector2 MouseDelta, MousePosition;
     public float MouseWheel;
     
@@ -25,6 +25,7 @@ internal class FrameInput
         D = Raylib.IsKeyDown(KeyboardKey.D);
         Space = Raylib.IsKeyDown(KeyboardKey.Space);
         LeftShift = Raylib.IsKeyDown(KeyboardKey.LeftShift);
+        LeftControl = Raylib.IsKeyDown(KeyboardKey.LeftControl);
         MouseDelta = Raylib.GetMouseDelta();
         MousePosition = Raylib.GetMousePosition();
         MouseWheel = Raylib.GetMouseWheelMove();
