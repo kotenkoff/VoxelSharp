@@ -8,6 +8,8 @@ public static class BlockItems
 {
     public static void RegisterSimple(string id, string texture) => 
         RegisterSimple(Identifier.Parse(id), Identifier.Parse(texture));
+    public static void RegisterSimple(Identifier id, string texture) =>
+        RegisterSimple(id, Identifier.Parse(texture));
 
     public static void RegisterSimple(Identifier id, Identifier texture)
     {

@@ -47,6 +47,7 @@ public static class ItemRegistry
     public static bool IsRegistered(Identifier id) => _identifiers.ContainsKey(id);
     
     
+    public static IEnumerable<ItemDefinition> GetAll() => _definitions.Values;
     
     
     

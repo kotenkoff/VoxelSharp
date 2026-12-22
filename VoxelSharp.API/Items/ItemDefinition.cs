@@ -12,5 +12,5 @@ public class ItemDefinition(Identifier name, Identifier texture)
 
     public Identifier? PlacesBlock { get; init; }
     
-    private bool IsHidden { get; } = false;
+    public bool IsHidden { get; init; } = false;
 }

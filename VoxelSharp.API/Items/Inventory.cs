@@ -45,9 +45,39 @@ public class Inventory(int size)
         
         leftover = stack;
     }
-
+    
     public void TryRemove(Identifier itemId, int count)
     {
         throw new NotImplementedException();
+    }
+
+
+    public void SetSlot(int slot, ItemStack? stack)
+    {
+        if (slot < 0 || slot >= _slots.Length) return;
+
+        if (stack is not null)
+        {
+            var def = ItemRegistry.GetDefinition(stack.Value.ItemId);
+            if (stack.Value.Count >= def.MaxStack)
+            {
+                _slots[slot] = new ItemStack(stack.Value.ItemId, def.MaxStack);
+                return;
+            }
+        }
+        
+        _slots[slot] = stack;
+    }
+
+
+    public void ConsumeOne(int slot)
+    {
+        if (slot < 0 || slot >= _slots.Length) return;
+        
+        var stack = _slots[slot];
+        if (stack is null) return;
+        _slots[slot] = stack.Value.Count > 1
+            ? stack.Value with { Count = stack.Value.Count - 1 }
+            : null;
     }
 }

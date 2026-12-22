@@ -1,6 +1,4 @@
-using System.IO.Compression;
 using Serilog;
-using VoxelSharp.API;
 using VoxelSharp.API.Blocks;
 using VoxelSharp.API.Core;
 
@@ -10,10 +8,8 @@ internal static class SaveSystem
 {
     private const string SaveDir = "saves/world1";
 
-    public static void SaveChunk(Chunk chunk)
+    public static void SaveChunk(Chunk chunk, IEnumerable<((int lx, int ly, int lz), IBlockData)> blocksData)
     {
-        //if (!chunk.IsDirty) return;
-        
         Directory.CreateDirectory(SaveDir);
         string path = Path.Combine(SaveDir, $"chunk_{chunk.Pos.X}_{chunk.Pos.Z}.bin");
 
@@ -45,6 +41,18 @@ internal static class SaveSystem
         {
             foreach (var blockId in chunk.Blocks)
                 bw.Write(blockId == 0 ? (ushort)0 : idToIndex[blockId]);
+        }
+
+        foreach (var (pos, data) in blocksData)
+        {
+            bw.Write(pos.lx);
+            bw.Write(pos.ly);
+            bw.Write(pos.lz);
+            
+            var def = BlockRegistry.GetDefinition(chunk.Get(pos.lx, pos.ly, pos.lz));
+            bw.Write(def.DataId.ToString() ?? throw new InvalidOperationException("DataId is null"));
+            
+            data.Write(bw);
         }
     }
 
@@ -87,15 +95,13 @@ internal static class SaveSystem
                 chunk.Blocks[i] = idx == 0 ? (ushort)0 : paletteIds[idx - 1];
             }
         }
-
-        //chunk.IsDirty = true;
         
         return true;
     }
 
     public static void SaveAll(World world)
     {
-        foreach (var chunk in world.Chunks.Values)
-            SaveChunk(chunk);
+        foreach (var (cpos, chunk) in world.Chunks)
+            SaveChunk(chunk, world.GetBlockDataInChunk(cpos));
     }
 }

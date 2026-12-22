@@ -32,9 +32,7 @@ internal class Player
     public ref readonly RaycastResult CurrentHit => ref _currentHit;
 
 
-    private Inventory _inventory = new Inventory(36);
-    
-    private Identifier?[] _hotbar = new Identifier?[9];
+    private Inventory _inventory = new(36);
     private int _selectedSlot;
     
     private CreativeMenu _creativeMenu = new();
@@ -61,7 +59,7 @@ internal class Player
         else if (input.MenuPressed) _creativeMenu.Toggle();
         
         if (_creativeMenu.IsOpen) _creativeMenu.UpdateInput((int)input.MousePosition.X, (int)input.MousePosition.Y,
-            ref _selectedSlot, _hotbar);
+            ref _selectedSlot, _inventory);
         
         IsGrounded = false;
 
@@ -124,7 +122,6 @@ internal class Player
                 if (leftover is null)
                 {
                     Log.Debug("[PLAYER]: Получен предмет '{ItemName}'", item.Stack.ItemId);
-                    
                     return true;
                 }
                 item.Stack = leftover.Value;
@@ -155,7 +152,7 @@ internal class Player
             {
                 var oldDef = BlockRegistry.GetDefinition(world.GetBlock(_currentHit.X, 
                     _currentHit.Y, _currentHit.Z));
-                if (!input.LeftControl && oldDef.OnInteract != null)
+                if (!input.LeftControl && oldDef.OnInteract is not null)
                 {
                     oldDef.OnInteract.OnInteract(world, new BlockPos(_currentHit.X, _currentHit.Y, _currentHit.Z));
                     return;
@@ -170,10 +167,14 @@ internal class Player
                 
                 if (Aabb.Intersects(blockAabb, GetAabb())) return;
 
-                var blockLoc = _hotbar[_selectedSlot];
-                if (blockLoc == null) return;
+                var stack = _inventory[_selectedSlot];
+                if (stack is null) return;
 
-                world.SetBlock(px, py, pz, blockLoc.Value);
+                var itemDef = ItemRegistry.GetDefinition(stack.Value.ItemId);
+                if (itemDef.PlacesBlock is null) return;    // Предмет не ставит блоки (еда или инструмент)
+
+                world.SetBlock(px, py, pz, itemDef.PlacesBlock.Value);
+                _inventory.ConsumeOne(_selectedSlot);
             }
         }
     }
@@ -239,21 +240,24 @@ internal class Player
             Raylib.DrawRectangleLinesEx(new Rectangle(x, y, slotSize, slotSize),
                 selected ? 3 : 1, borderColor);
             
-            // Иконка блока (если слот не пуст)
-            var blockId = _hotbar[i];
-            if (blockId != null && BlockRegistry.TryGetId(blockId.Value, out _))
-            {
-                var def = BlockRegistry.GetDefinition(blockId.Value);
-                var texId = def.TexturesIds.Top;        // Верхняя грань как иконка
-                var srcRect = TextureAtlas.GetPixelRectangle(texId);
-                var dstRect = new Rectangle(x + 4, y + 4, slotSize - 8, slotSize - 8);  // с отступом 4px
+            
+            var stack = _inventory[i];
+            if (stack is null) continue;
 
-                Raylib.DrawTexturePro(TextureAtlas.Texture, srcRect, dstRect, Vector2.Zero, 
-                    0.0f, Color.White);
-            }
+            if (!ItemRegistry.TryGetDefinition(stack.Value.ItemId, out var itemDef)) continue;
+            var srcRect = TextureAtlas.GetPixelRectangle(itemDef.Texture);
+            var dstRect = new Rectangle(x + 4, y + 4, slotSize - 8, slotSize - 8);  // с отступом 4px
+
+            Raylib.DrawTexturePro(TextureAtlas.Texture, srcRect, dstRect, Vector2.Zero, 
+                0.0f, Color.White);
             
             // Номер слота [1..9]
             Raylib.DrawText((i + 1).ToString(), x + 3, y + 2, 12, Color.White);
+            
+            // Количество в углу слота
+            if (stack.Value.Count > 1)
+                Raylib.DrawText(stack.Value.Count.ToString(), x + slotSize - 20, y + slotSize - 16,
+                    12, Color.White);
         }
     }
 

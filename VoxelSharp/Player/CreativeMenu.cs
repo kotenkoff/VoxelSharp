@@ -2,6 +2,7 @@ using System.Numerics;
 using Raylib_cs;
 using VoxelSharp.API.Blocks;
 using VoxelSharp.API.Core;
+using VoxelSharp.API.Items;
 using VoxelSharp.Core;
 using VoxelSharp.Graphics;
 
@@ -11,7 +12,7 @@ internal class CreativeMenu
 {
     public bool IsOpen { get; private set; }
 
-    private List<BlockDefinition> _visibleBlocks = new();   // Все, не hidden
+    private List<ItemDefinition> _visibleBlocks = new();   // Все, не hidden
     private int _page = 0;
     private const int COLS = 9;
     private const int ROWS = 5;
@@ -22,7 +23,7 @@ internal class CreativeMenu
         IsOpen = true;
         
         if (_visibleBlocks.Count == 0)
-            _visibleBlocks = BlockRegistry.GetAll().Where(b => !b.IsHidden).ToList();
+            _visibleBlocks = ItemRegistry.GetAll().Where(i => !i.IsHidden).ToList();
         _page = 0;
         Raylib.EnableCursor();
     }
@@ -78,7 +79,7 @@ internal class CreativeMenu
             
             // Иконка
             var def = _visibleBlocks[i];
-            var srcRect = TextureAtlas.GetPixelRectangle(def.TexturesIds.Top);
+            var srcRect = TextureAtlas.GetPixelRectangle(def.Texture);
             var dstRect = new Rectangle(x + 4, y + 4, slotSize - 8, slotSize - 8);
             Raylib.DrawTexturePro(TextureAtlas.Texture, srcRect, dstRect,
                 Vector2.Zero, 0f, Color.White);
@@ -96,7 +97,7 @@ internal class CreativeMenu
         Raylib.DrawText(pageText, (screenWidth - textW) / 2, startY + totalW + 10, 20, Color.White);
     }
 
-    public void UpdateInput(int mx, int my, ref int selectedSlot, Identifier?[] hotbar)
+    public void UpdateInput(int mx, int my, ref int selectedSlot, Inventory inventory)
     {
         if (!IsOpen) return;
 
@@ -107,8 +108,9 @@ internal class CreativeMenu
             
             int index = _page * PER_PAGE + slot;
             if (index >= _visibleBlocks.Count) return;
-
-            hotbar[selectedSlot] = _visibleBlocks[index].Name;
+            
+            var def = _visibleBlocks[index];
+            inventory.SetSlot(selectedSlot, new ItemStack(def.Name, def.MaxStack));
         }
     }
 

@@ -8,7 +8,6 @@ public class BlockDefinition(Identifier name, TexturesIds ids)
     public TexturesIds TexturesIds { get; } = ids;
     
     public string CreativeTab { get; init; } = "vanilla:blocks";
-    public bool IsHidden { get; init; }
     
     
     public IBlockOnBroken? OnBroken { get; init; }
@@ -16,7 +15,9 @@ public class BlockDefinition(Identifier name, TexturesIds ids)
     public IBlockOnInteract? OnInteract { get; init; }
     
     
-    public IBlockDataProvider? DataProvider { get; init; }
+    public Identifier? DataId { get; init; }
+    
+    
     public Identifier? DropsItem { get; init; }
 }
 

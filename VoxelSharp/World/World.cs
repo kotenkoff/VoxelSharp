@@ -5,6 +5,7 @@ using Serilog;
 using VoxelSharp.API;
 using VoxelSharp.API.Blocks;
 using VoxelSharp.API.Core;
+using VoxelSharp.API.Data;
 using VoxelSharp.API.Events;
 using VoxelSharp.API.Items;
 using VoxelSharp.API.World;
@@ -58,7 +59,7 @@ internal class World : IWorldAccess
                             Age = 0
                         });
                 }
-                if (oldDef.DataProvider != null) RemoveBlockData(pos);
+                if (oldDef.DataId != null) RemoveBlockData(pos);
             }
         }
         else
@@ -70,7 +71,7 @@ internal class World : IWorldAccess
             if (oldBlockId != 0 && BlockRegistry.TryGetBlockDefinition(oldBlockId, out var oldDef))
             {
                 oldDef!.OnBroken?.OnBroken(pos);
-                if (oldDef.DataProvider != null) RemoveBlockData(pos);
+                if (oldDef.DataId != null) RemoveBlockData(pos);
             }
 
             var args = new BlockPlacedArgs()
@@ -81,7 +82,8 @@ internal class World : IWorldAccess
             };
             ModEvents.InvokeBlockPlaced(args);
             newDef.OnPlaced?.OnPlaced(args.Position);
-            if (newDef.DataProvider != null) SetBlockData(pos, newDef.DataProvider.CreateNew());
+            if (newDef.DataId != null && DataRegistry.TryCreate(newDef.DataId.Value, out var data))
+                SetBlockData(pos, data);
         }
         
         SetBlockSimple(wx, wy, wz,
@@ -187,7 +189,7 @@ internal class World : IWorldAccess
         foreach (var pos in toRemove)
         {
             if (Chunks.TryRemove(pos, out var chunk))
-                SaveSystem.SaveChunk(chunk);
+                SaveSystem.SaveChunk(chunk, GetBlockDataInChunk(pos));
 
             if (meshes.TryGetValue(pos, out var mesh))
             {
@@ -204,5 +206,23 @@ internal class World : IWorldAccess
         foreach (var pos in _dirtyChunks.Keys)
             if (_dirtyChunks.TryRemove(pos, out var chunk))
                 into.Enqueue(pos);
+    }
+    
+
+    public IEnumerable<((int lx, int ly, int lz), IBlockData)> GetBlockDataInChunk(ChunkPos cpos)
+    {
+        if (!Chunks.TryGetValue(cpos, out var chunk)) yield break;
+
+        foreach (var blockPos in _blocksData.Keys)
+        {
+            int lx = blockPos.X - cpos.X * Chunk.SIZE_X;
+            int ly = blockPos.Y;
+            int lz = blockPos.Z - cpos.Z * Chunk.SIZE_Z;
+            
+            if (chunk.Get(lx, ly, lz) != 0)
+            {
+                yield return ((lx, ly, lz), _blocksData[blockPos]);
+            }
+        }
     }
 }
