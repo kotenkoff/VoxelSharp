@@ -5,6 +5,7 @@ using Serilog;
 //using Serilog;
 using VoxelSharp.API.Blocks;
 using VoxelSharp.API.Core;
+using VoxelSharp.API.Items;
 using VoxelSharp.Core;
 using VoxelSharp.Graphics;
 using VoxelSharp.World;
@@ -31,6 +32,8 @@ internal class Player
     public ref readonly RaycastResult CurrentHit => ref _currentHit;
 
 
+    private Inventory _inventory = new Inventory(36);
+    
     private Identifier?[] _hotbar = new Identifier?[9];
     private int _selectedSlot;
     
@@ -111,6 +114,25 @@ internal class Player
         
         Camera.Position = Position + new Vector3(0, 1.62f, 0);
         CameraController.UpdateCamera(ref Camera, input, _canLook);
+
+
+        world.ItemEntities.RemoveAll(item =>
+        {
+            if (Aabb.Intersects(GetAabb(), item.GetAabb()))
+            {
+                _inventory.TryAdd(item.Stack, out var leftover);
+                if (leftover is null)
+                {
+                    Log.Debug("[PLAYER]: Получен предмет '{ItemName}'", item.Stack.ItemId);
+                    
+                    return true;
+                }
+                item.Stack = leftover.Value;
+            }
+            return false;
+        });
+
+        
     }
 
     public void UpdateRaycast(World.World world, FrameInput input)
