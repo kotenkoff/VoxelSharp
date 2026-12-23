@@ -155,6 +155,7 @@ internal class World : IWorldAccess
     public void RemoveBlockData(BlockPos pos) => _blocksData.Remove(pos, out _);
 
 
+    private bool _first;
     public void UpdateChunks(Vector3 camPos, int radius, ConcurrentQueue<ChunkPos> rebuildQueue,
         Dictionary<ChunkPos, Mesh> meshes)
     {
@@ -170,7 +171,7 @@ internal class World : IWorldAccess
             {
                 isNew = true;
                 var chunk = new Chunk(p);
-                if (!SaveSystem.TryLoadChunk(chunk))
+                if (!SaveSystem.TryLoadChunk(chunk, this))
                     WorldGenerator.GenerateTerrain(chunk);
                 return chunk;
             });
@@ -188,9 +189,14 @@ internal class World : IWorldAccess
 
         foreach (var pos in toRemove)
         {
-            if (Chunks.TryRemove(pos, out var chunk))
+            if (Chunks.TryGetValue(pos,  out var chunk))
+            {
                 SaveSystem.SaveChunk(chunk, GetBlockDataInChunk(pos));
-
+                RemoveBlockDataInChunk(pos);
+                Chunks.TryRemove(pos, out _);
+            }
+            
+            
             if (meshes.TryGetValue(pos, out var mesh))
             {
                 Raylib.UnloadMesh(mesh);
@@ -199,6 +205,12 @@ internal class World : IWorldAccess
         }
         
         _lastCenter = center;
+
+        if (!_first)
+        {
+            Log.Debug("Total block data loaded: {Count}", _blocksData.Count);
+            _first = true;
+        }
     }
 
     public void FlushDirtyChunks(ConcurrentQueue<ChunkPos> into)
@@ -223,6 +235,17 @@ internal class World : IWorldAccess
             {
                 yield return ((lx, ly, lz), _blocksData[blockPos]);
             }
+        }
+    }
+
+    private void RemoveBlockDataInChunk(ChunkPos cpos)
+    {
+        foreach (var blockPos in _blocksData.Keys.ToArray())
+        {
+            int chunkX = Utils.FloorDiv(blockPos.X, Chunk.SIZE_X);
+            int chunkZ = Utils.FloorDiv(blockPos.Z, Chunk.SIZE_Z);
+            if (chunkX == cpos.X && chunkZ == cpos.Z)
+                _blocksData.TryRemove(blockPos, out _);
         }
     }
 }

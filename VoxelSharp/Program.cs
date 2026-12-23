@@ -3,6 +3,7 @@ using Raylib_cs;
 using Serilog;
 using VoxelSharp.API;
 using VoxelSharp.API.Core;
+using VoxelSharp.API.Data;
 using VoxelSharp.Assets;
 using VoxelSharp.Core;
 using VoxelSharp.Graphics;

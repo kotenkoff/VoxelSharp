@@ -1,6 +1,7 @@
 using Serilog;
 using VoxelSharp.API.Blocks;
 using VoxelSharp.API.Core;
+using VoxelSharp.API.Data;
 using VoxelSharp.API.Helpers;
 using VoxelSharp.API.Items;
 
@@ -20,16 +21,17 @@ public static class VanillaGame
             BlockItems.RegisterSimple(Vanilla.BlockWood, "vanilla:textures/wood.png");
             BlockItems.RegisterSimple(Vanilla.BlockLeaves, "vanilla:textures/leaves.png");
             
-            BlockRegistry.Register(new BlockDefinition(Vanilla.BlockChest,
-                TexturesIds.Uniform(Identifier.Parse("vanilla:textures/chest.png")))
-            {
-                DropsItem = Vanilla.BlockChest
-            });
-            ItemRegistry.Register(new ItemDefinition(Vanilla.BlockChest,
-                Identifier.Parse("vanilla:textures/chest.png"))
-            {
-                PlacesBlock = Vanilla.BlockChest
-            });
+           BlockRegistry.Register(new BlockDefinition(Vanilla.BlockChest,
+               TexturesIds.Uniform(Identifier.Parse("vanilla:textures/chest.png")))
+           {
+               DropsItem = Vanilla.BlockChest,
+               DataId = Identifier.Parse("vanilla:chest_data")
+           });
+           ItemRegistry.Register(new ItemDefinition(Vanilla.BlockChest, Identifier.Parse("vanilla:textures/chest.png"))
+           {
+               PlacesBlock = Vanilla.BlockChest,
+           });
+           DataRegistry.Register(Identifier.Parse("vanilla:chest_data"), () => new VanillaChestData());
         }
         catch (Exception e)
         {
