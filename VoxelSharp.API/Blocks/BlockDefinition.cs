@@ -16,6 +16,7 @@ public class BlockDefinition(Identifier name, TexturesIds ids)
     
     
     public Identifier? DataId { get; init; }
+    public IBlockContainer? Container { get; init; }
     
     
     public Identifier? DropsItem { get; init; }

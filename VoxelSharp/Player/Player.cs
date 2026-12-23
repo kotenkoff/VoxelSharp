@@ -36,6 +36,8 @@ internal class Player
     private int _selectedSlot;
     
     private CreativeMenu _creativeMenu = new();
+    private InventoryUi _inventoryUi;
+    private bool AnyUiOpen => _creativeMenu.IsOpen || _inventoryUi.IsOpen;
     public bool IsMenuOpen => _creativeMenu.IsOpen;
     
     public Camera3D Camera = new()
@@ -49,14 +51,30 @@ internal class Player
     private bool _canLook = true;
 
 
+    public Player()
+    {
+        _inventoryUi = new InventoryUi(_inventory);
+    }
+    
+
     public void Update(World.World world, float dt, FrameInput input)
     {
         if (input.EscPressed)
         {
-            if (_creativeMenu.IsOpen)
-                _creativeMenu.Toggle();
+            if (_inventoryUi.IsOpen) _inventoryUi.Close(world, Position);
+            else if (_creativeMenu.IsOpen) _creativeMenu.Close();
         }
-        else if (input.MenuPressed) _creativeMenu.Toggle();
+        else if (input.MenuPressed)
+        {
+            if (_inventoryUi.IsOpen) _inventoryUi.Close(world, Position);
+            else if (_creativeMenu.IsOpen) _creativeMenu.Close();
+            else _inventoryUi.Open();   // только инвентарь игрока
+        }
+        else if (input.CreativeMenuPressed)
+        {
+            if (_creativeMenu.IsOpen) _creativeMenu.Close();
+            else if (!AnyUiOpen) _creativeMenu.Open();
+        }
         
         if (_creativeMenu.IsOpen) _creativeMenu.UpdateInput((int)input.MousePosition.X, (int)input.MousePosition.Y,
             ref _selectedSlot, _inventory);
@@ -72,7 +90,7 @@ internal class Player
 
         Vector3 wishDir = Vector3.Zero;
 
-        if (!_creativeMenu.IsOpen)
+        if (!AnyUiOpen)
         {
             if (input.W) wishDir.Z += 1f;
             if (input.S) wishDir.Z -= 1f;
@@ -134,7 +152,7 @@ internal class Player
 
     public void UpdateRaycast(World.World world, FrameInput input)
     {
-        if (_creativeMenu.IsOpen) return;
+        if (AnyUiOpen) return;
         
         Vector3 rayOrigin = Camera.Position;
         Vector3 rayDir = CameraController.GetDirection(ref Camera);
@@ -150,14 +168,24 @@ internal class Player
             }
             if (input.RightClick)
             {
-                var oldDef = BlockRegistry.GetDefinition(world.GetBlock(_currentHit.X, 
+                var def = BlockRegistry.GetDefinition(world.GetBlock(_currentHit.X, 
                     _currentHit.Y, _currentHit.Z));
-                if (!input.LeftControl && oldDef.OnInteract is not null)
+                bool handled = false;
+
+                if (def.Container is not null)
                 {
-                    oldDef.OnInteract.OnInteract(world, new BlockPos(_currentHit.X, _currentHit.Y, _currentHit.Z));
-                    return;
+                    var containerInv = def.Container.GetInventory(world, _currentHit.ToBlockPos());
+                    //OpenInventoryUI(containerInv);
+                    handled = true;
                 }
                 
+                if (!input.LeftControl && def.OnInteract is not null)
+                {
+                    def.OnInteract.OnInteract(world, new BlockPos(_currentHit.X, _currentHit.Y, _currentHit.Z));
+                    handled = true;
+                }
+                
+                if (handled) return;
                 
                 int px = _currentHit.X + _currentHit.NormalX;
                 int py = _currentHit.Y + _currentHit.NormalY;
@@ -181,7 +209,7 @@ internal class Player
 
     public void UpdateHotbarInput(FrameInput input)
     {
-        if (_creativeMenu.IsOpen) return;
+        if (AnyUiOpen) return;
         
         if (input.One) _selectedSlot = 0;
         if (input.Two) _selectedSlot = 1;

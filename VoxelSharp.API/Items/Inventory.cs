@@ -1,3 +1,4 @@
+using System.Collections;
 using VoxelSharp.API.Core;
 
 namespace VoxelSharp.API.Items;
@@ -13,20 +14,20 @@ public class Inventory(int size)
     public void TryAdd(ItemStack stack, out ItemStack? leftover)
     {
         leftover = null;
-        
+
         var def = ItemRegistry.GetDefinition(stack.ItemId);
-        
+
         for (var i = 0; i < _slots.Length; i++)
         {
             var slot = _slots[i];
             if (slot is null) continue;
             if (slot.Value.ItemId != stack.ItemId) continue;
-            
-            if (slot.Value.Count >= def.MaxStack)  continue;
-            
+
+            if (slot.Value.Count >= def.MaxStack) continue;
+
             int freeSpace = def.MaxStack - slot.Value.Count;
             var add = Math.Min(freeSpace, stack.Count);
-            
+
             _slots[i] = new ItemStack(stack.ItemId, slot.Value.Count + add);
             stack = stack with { Count = stack.Count - add };
             if (stack.Count == 0) return;
@@ -36,16 +37,16 @@ public class Inventory(int size)
         {
             var slot = _slots[i];
             if (slot is not null) continue;
-            
+
             var add = Math.Min(stack.Count, def.MaxStack);
             _slots[i] = new ItemStack(stack.ItemId, add);
             stack = stack with { Count = stack.Count - add };
             if (stack.Count == 0) return;
         }
-        
+
         leftover = stack;
     }
-    
+
     public void TryRemove(Identifier itemId, int count)
     {
         throw new NotImplementedException();
@@ -65,7 +66,7 @@ public class Inventory(int size)
                 return;
             }
         }
-        
+
         _slots[slot] = stack;
     }
 
@@ -73,11 +74,19 @@ public class Inventory(int size)
     public void ConsumeOne(int slot)
     {
         if (slot < 0 || slot >= _slots.Length) return;
-        
+
         var stack = _slots[slot];
         if (stack is null) return;
         _slots[slot] = stack.Value.Count > 1
             ? stack.Value with { Count = stack.Value.Count - 1 }
             : null;
+    }
+
+
+    public IEnumerable<(int index, ItemStack stack)> FilledSlots()
+    {
+        for (int i = 0; i < _slots.Length; i++)
+            if (_slots[i] is { } stack)
+                yield return (i, stack);
     }
 }

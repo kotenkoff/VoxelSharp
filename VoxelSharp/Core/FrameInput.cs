@@ -11,7 +11,7 @@ internal class FrameInput
     public float MouseWheel;
     
     // Pressed
-    public bool SpacePressed, MenuPressed, EscPressed, CursorTogglePressed;
+    public bool SpacePressed, MenuPressed, EscPressed, CursorTogglePressed, CreativeMenuPressed;
     public bool LeftClick, RightClick;
     public bool One, Two, Three, Four, Five, Six, Seven, Eight, Nine;
 
@@ -37,6 +37,7 @@ internal class FrameInput
         if (Raylib.IsKeyPressed(KeyboardKey.Tab)) CursorTogglePressed = true;
         if (Raylib.IsMouseButtonPressed(MouseButton.Left)) LeftClick = true;
         if (Raylib.IsMouseButtonPressed(MouseButton.Right)) RightClick = true;
+        if (Raylib.IsKeyPressed(KeyboardKey.C)) CreativeMenuPressed = true;
         
         if (Raylib.IsKeyPressed(KeyboardKey.One)) One = true;
         if (Raylib.IsKeyPressed(KeyboardKey.Two)) Two = true;
@@ -55,6 +56,7 @@ internal class FrameInput
         MenuPressed = false;
         EscPressed = false;
         CursorTogglePressed = false;
+        CreativeMenuPressed = false;
         
         LeftClick = false;
         RightClick = false;
