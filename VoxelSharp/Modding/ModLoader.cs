@@ -37,10 +37,10 @@ internal static class ModLoader
             }
             if (manifest == null) continue;
             
-            Log.Debug("Успешное прочтение manifest.json в папке мода {ModDirectory}", modDirectory);
+            /*Log.Debug("Успешное прочтение manifest.json в папке мода {ModDirectory}", modDirectory);
             Log.Debug(
                 "Mod Id - '{ModId}'\nMod Name - '{ModName}'\nMod Version - '{ModVersion}'\nMod Entrypoint - '{Entrypoint}'",
-                manifest.Id, manifest.Name, manifest.Version, manifest.Entrypoint);
+                manifest.Id, manifest.Name, manifest.Version, manifest.Entrypoint);*/
 
             if (!ApiVersion.TryParse(manifest.Version, out var modVersion))
             {
@@ -48,13 +48,13 @@ internal static class ModLoader
                 continue;
             }
             
-            Log.Debug("[MOD LOADER]: Версия мода валидна: '{Version}'", modVersion.ToString());
+            //Log.Debug("[MOD LOADER]: Версия мода валидна: '{Version}'", modVersion.ToString());
 
 
             var dlls = Directory.GetFiles(modDirectory, "*.dll");
             if (dlls.Length == 0)
             {
-                Log.Debug("[MOD LOADER]: В папке мода '{Folder}' нет ни одной .dll", modDirectory);
+                Log.Warning("[MOD LOADER]: В папке мода '{Folder}' нет ни одной .dll", modDirectory);
                 continue;
             }
             if (dlls.Length > 1)

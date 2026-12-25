@@ -153,9 +153,8 @@ internal class World : IWorldAccess
     public void SetBlockData(BlockPos pos, IBlockData data) => _blocksData[pos] = data;
     
     public void RemoveBlockData(BlockPos pos) => _blocksData.Remove(pos, out _);
-
-
-    private bool _first;
+    
+    
     public void UpdateChunks(Vector3 camPos, int radius, ConcurrentQueue<ChunkPos> rebuildQueue,
         Dictionary<ChunkPos, Mesh> meshes)
     {
@@ -205,12 +204,6 @@ internal class World : IWorldAccess
         }
         
         _lastCenter = center;
-
-        if (!_first)
-        {
-            Log.Debug("Total block data loaded: {Count}", _blocksData.Count);
-            _first = true;
-        }
     }
 
     public void FlushDirtyChunks(ConcurrentQueue<ChunkPos> into)
