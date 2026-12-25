@@ -51,13 +51,13 @@ internal class World : IWorldAccess
                 if (!args.Handled)
                 {
                     oldDef.OnBroken?.OnBroken(args.Position);
-                    if (oldDef.DropsItem != null)
+                    /*if (oldDef.DropsItem != null)
                         ItemEntities.Add(new ItemEntity()
                         {
                             Position = new Vector3(wx + .5f,  wy + .5f, wz + .5f),
                             Stack = new ItemStack(oldDef.DropsItem.Value, 1),
                             Age = 0
-                        });
+                        });*/
                 }
                 if (oldDef.DataId != null) RemoveBlockData(pos);
             }

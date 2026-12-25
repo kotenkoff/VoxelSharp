@@ -37,8 +37,7 @@ internal class Player
     
     private CreativeMenu _creativeMenu = new();
     private InventoryUi _inventoryUi;
-    private bool AnyUiOpen => _creativeMenu.IsOpen || _inventoryUi.IsOpen;
-    public bool IsMenuOpen => _creativeMenu.IsOpen;
+    public bool AnyUiOpen => _creativeMenu.IsOpen || _inventoryUi.IsOpen;
     
     public Camera3D Camera = new()
     {
@@ -289,9 +288,10 @@ internal class Player
         }
     }
 
-    public void DrawCreativeMenu(int screenWidth, int screenHeight)
+    public void DrawUi(int screenWidth, int screenHeight)
     {
         _creativeMenu.Draw(screenWidth, screenHeight);
+        _inventoryUi.Draw(screenWidth, screenHeight);
     }
     
     

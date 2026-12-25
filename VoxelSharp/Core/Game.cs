@@ -64,7 +64,7 @@ internal class Game
             float deltaTime = Raylib.GetFrameTime();
             input.Update();
             
-            if (input.EscPressed && !_player.IsMenuOpen)
+            if (input.EscPressed && !_player.AnyUiOpen)
                 _windowShouldClose = true;
             
             int screenWidth = Raylib.GetScreenWidth();
@@ -135,7 +135,7 @@ internal class Game
                 screenHeight / 2 + 5, Color.White);
                 
             _player.DrawHotbar(screenWidth, screenHeight);
-            _player.DrawCreativeMenu(screenWidth, screenHeight);
+            _player.DrawUi(screenWidth, screenHeight);
 
             Raylib.DrawText(
                 string.Format(CultureInfo.InvariantCulture, _debugTemplate, Raylib.GetFPS(), _player.Position,

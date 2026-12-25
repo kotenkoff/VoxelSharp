@@ -43,7 +43,7 @@ internal class InventoryUi(Inventory inventory)
         Raylib.DisableCursor();
     }
 
-    public void HandleInput(FrameInput input, World.World world, Vector3 playerPos)
+    public void UpdateInput(FrameInput input, World.World world, Vector3 playerPos)
     {
         if (!IsOpen) return;
 
