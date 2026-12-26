@@ -1,0 +1,28 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Mod's id. Used in Identifier as a namespace."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Mod's name. It doesn't affect anything."
+    },
+    "version": {
+      "type": "string",
+      "minLength": 5,
+      "default": "1.0.0",
+      "description": "Mod's version. Required for mod dependencies."
+    },
+    "entrypoint": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Mod's entrypoint. ModLoader calls it to load the mod."
+    }
+  },
+  "required": [ "id", "name", "version", "entrypoint" ]
+}

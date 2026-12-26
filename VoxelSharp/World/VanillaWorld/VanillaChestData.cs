@@ -1,4 +1,3 @@
-using Serilog;
 using VoxelSharp.API.Blocks;
 using VoxelSharp.API.Core;
 using VoxelSharp.API.Items;
@@ -43,12 +42,5 @@ public class VanillaChestContainer : IBlockContainer
             return data.Inventory;
         
         throw new InvalidOperationException($"No chest data at {pos}");
-    }
-}
-
-public class VanillaChestOnInteract : IBlockOnInteract
-{
-    public void OnInteract(IWorldAccess world, BlockPos pos)
-    {
     }
 }

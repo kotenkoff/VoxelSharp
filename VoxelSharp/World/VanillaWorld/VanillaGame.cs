@@ -26,7 +26,6 @@ public static class VanillaGame
            {
                DropsItem = Vanilla.BlockChest,
                DataId = Identifier.Parse("vanilla:chest_data"),
-               OnInteract = new VanillaChestOnInteract(),
                Container = new VanillaChestContainer()
            });
            ItemRegistry.Register(new ItemDefinition(Vanilla.BlockChest, Identifier.Parse("vanilla:textures/chest.png"))

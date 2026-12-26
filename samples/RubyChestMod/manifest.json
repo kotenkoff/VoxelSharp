@@ -1,0 +1,6 @@
+{
+  "id": "rubychestmod",
+  "name": "Ruby Chest Mod",
+  "version": "1.0.0",
+  "entrypoint": "RubyChestMod.RubyChestModMain"
+}
