@@ -8,7 +8,7 @@ namespace VoxelSharp.World.VanillaWorld;
 
 public class VanillaChestData : IBlockData
 {
-    public Inventory Inventory = new(5);
+    public Inventory Inventory = new(3);
     
     public void Write(BinaryWriter writer)
     {

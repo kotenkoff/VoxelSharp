@@ -52,37 +52,36 @@ internal class InventoryUi(Inventory inventory)
         if (input.LeftClick)
         {
             var mousePos = input.MousePosition;
-            int slotIndex = GetSlotUnderCursor((int)mousePos.X, (int)mousePos.Y);
-            if (slotIndex < 0) return;
+            var hit = GetSlotUnderCursor((int)mousePos.X, (int)mousePos.Y);
+            if (hit is null) return;
 
-            var current = _inventory[slotIndex];
+            var current = hit.Value.Inventory[hit.Value.Index];
 
             if (_holding is null)
             {
                 if (current is null) return;
                 
                 _holding = current;
-                _inventory.SetSlot(slotIndex, null);
+                hit.Value.Inventory.SetSlot(hit.Value.Index, null);
             }
             else if (_holding is not null && current is null)
             {
-                _inventory.SetSlot(slotIndex, _holding);
+                hit.Value.Inventory.SetSlot(hit.Value.Index, _holding);
                 _holding = null;
             }
             else if (_holding is not null && current is not null)
             {
-                if (current.Value.ItemId == _holding.Value.ItemId)
+                if (current.Value.ItemId == _holding.Value.ItemId && ItemRegistry.TryGetDefinition(_holding.Value.ItemId, out var def))
                 {
-                    var def = ItemRegistry.GetDefinition(_holding.Value.ItemId);
                     int freeSpace = def.MaxStack - current.Value.Count;
                     int add = Math.Min(freeSpace, _holding.Value.Count);
-                    _inventory.SetSlot(slotIndex, current.Value with { Count = current.Value.Count + add });
+                    hit.Value.Inventory.SetSlot(hit.Value.Index, current.Value with { Count = current.Value.Count + add });
                     _holding = _holding.Value with { Count = _holding.Value.Count - add };
                     if (_holding.Value.Count == 0) _holding = null;
                 }
                 else
                 {
-                    _inventory.SetSlot(slotIndex, _holding);
+                    hit.Value.Inventory.SetSlot(hit.Value.Index, _holding);
                     _holding = current;
                 }
             }
@@ -90,98 +89,191 @@ internal class InventoryUi(Inventory inventory)
     }
 
     
+    private int totalH;
+    private int startX, startY;
+    private int containerRows;
+    private int containerHeight;
+    private int mainHeight;
     
     private const int COLS = 9;
-    private const int ROWS = 4;
     private const int slotSize = 48;
     private const int spacing = 4;
     private const int totalW = COLS * slotSize + (COLS - 1) * spacing;
-    private const int totalH = ROWS * slotSize + (ROWS - 1) * spacing;
-    private int startX, startY;
+    private const int gapContainer = 15;
+    private const int gapHotbar = 15;
     
     public void Draw(int screenWidth, int screenHeight)
     {
         if (!IsOpen) return;
         
         // Обновление данных
+        containerRows = _containerInventory is not null ? (_containerInventory.Size + COLS - 1) / COLS : 0;
+        containerHeight = containerRows > 0 ? containerRows * (slotSize + spacing) - spacing : 0;
+        mainHeight = 3 * (slotSize + spacing) - spacing;
+        
+        totalH = containerHeight
+                 + (containerRows > 0 ? gapContainer : 0)
+                 + mainHeight
+                 + gapHotbar
+                 + slotSize;
+        
         startX = (screenWidth - totalW) / 2;
         startY = (screenHeight - totalH) / 2;
         
-        int hovered = GetSlotUnderCursor((int)Raylib.GetMousePosition().X, (int)Raylib.GetMousePosition().Y);
+        var hovered = GetSlotUnderCursor(
+            (int)Raylib.GetMousePosition().X, 
+            (int)Raylib.GetMousePosition().Y);
         
-        // "Темный" фон под меню (полупрозрачный черный)
+        // Затемненный фон
         Raylib.DrawRectangle(0, 0, screenWidth, screenHeight, new Color(0, 0, 0, 128));
         
-        // Слоты
-        for (int invIndex = 0; invIndex < _inventory.Size; invIndex++)
+        // Контейнер (если есть) - сверху
+        if (_containerInventory is not null)
         {
-            // Координаты 
-            int col, row;
-            if (invIndex < 9) { row = 3; col = invIndex; }
-            else { row = (invIndex - 9) / 9; col = (invIndex - 9) % 9; }
-            
-            int x = startX + col * (slotSize + spacing);
-            int y = startY + row * (slotSize + spacing);
-            
-            // Фон слота
-            Raylib.DrawRectangle(x, y, slotSize, slotSize, new Color(40, 40, 40, 255));
-            
-            // Стак предметов
-            var stack = _inventory[invIndex];
-            if (stack is not null && ItemRegistry.TryGetDefinition(stack.Value.ItemId,  out var def))
+            for (int i = 0; i < _containerInventory.Size; i++)
             {
-                var srcRect = TextureAtlas.GetPixelRectangle(def.Texture);
-                var dstRect = new Rectangle(x + 4, y + 4, slotSize - 8, slotSize - 8);
-                Raylib.DrawTexturePro(TextureAtlas.Texture, srcRect, dstRect,
-                    Vector2.Zero, 0f, Color.White);
+                int row = i / COLS;
+                int col = i % COLS;
+                int x = startX + col * (slotSize + spacing);
+                int y = startY + row * (slotSize + spacing);
+
+                bool isHovered = hovered is not null
+                                 && hovered.Value.Inventory == _containerInventory
+                                 && hovered.Value.Index == i;
                 
-                if (stack.Value.Count > 1)
-                    Raylib.DrawText(stack.Value.Count.ToString(), x + slotSize - 20, y + slotSize - 16,
-                        12, Color.White);
+                DrawSlot(_containerInventory[i], x, y, isHovered);
             }
+        }
+        
+        // Основной инвентарь - середина
+        int mainStartY = startY + containerHeight
+                                + (containerRows > 0 ? gapContainer : 0);
+
+        for (int i = 9; i < _inventory.Size; i++)
+        {
+            int localIdx = i - 9;
+            int row = localIdx / COLS;
+            int col = localIdx % COLS;
+            int x = startX + col * (slotSize + spacing);
+            int y = mainStartY + row * (slotSize + spacing);
+
+            bool isHovered = hovered is not null
+                             && hovered.Value.Inventory == _inventory
+                             && hovered.Value.Index == i;
             
-            // Рамка (hover - ярче)
-            Color border = (invIndex == hovered) ? Color.White : new Color(80, 80, 80, 255);
-            int borderW = (invIndex == hovered) ? 3 : 1;
-            Raylib.DrawRectangleLinesEx(new Rectangle(x, y, slotSize, slotSize), borderW, border);
+            DrawSlot(_inventory[i], x, y, isHovered);
+        }
+        
+        // Хотбар - снизу
+        int hotbarStartY = mainStartY + mainHeight + gapHotbar;
+
+        for (int i = 0; i < 9; i++)
+        {
+            int x = startX + i * (slotSize + spacing);
+            int y = hotbarStartY;
+
+            bool isHovered = hovered is not null
+                             && hovered.Value.Inventory == _inventory
+                             && hovered.Value.Index == i;
+            
+            DrawSlot(_inventory[i], x, y, isHovered);
         }
         
         // Предмет в курсоре
         if (_holding is not null)
         {
             var mousePos = Raylib.GetMousePosition();
-            var holdingDef = ItemRegistry.GetDefinition(_holding.Value.ItemId);
-            var srcRect = TextureAtlas.GetPixelRectangle(holdingDef.Texture);
-            var dstRect = new Rectangle(mousePos.X - 12, mousePos.Y - 12, 34, 34);
-            Raylib.DrawTexturePro(TextureAtlas.Texture, srcRect, dstRect,
-                Vector2.Zero, 0f, Color.White);
-            if (_holding.Value.Count > 1)
-                Raylib.DrawText(_holding.Value.Count.ToString(), (int)mousePos.X - 12, (int)mousePos.Y - 12,
-                    12, Color.White);
+            if (ItemRegistry.TryGetDefinition(_holding.Value.ItemId, out var def))
+            {
+                var srcRect = TextureAtlas.GetPixelRectangle(def.Texture);
+                var dstRect = new Rectangle(mousePos.X - 12, mousePos.Y - 12, 34, 34);
+                Raylib.DrawTexturePro(TextureAtlas.Texture, srcRect, dstRect,
+                    Vector2.Zero, 0f, Color.White);
+                
+                if (_holding.Value.Count > 1)
+                    Raylib.DrawText(_holding.Value.Count.ToString(),
+                        (int)mousePos.X - 12, (int)mousePos.Y - 12, 12, Color.White);
+            }
         }
     }
+
+    private void DrawSlot(ItemStack? stack, int x, int y, bool hovered)
+    {
+        Raylib.DrawRectangle(x, y, slotSize, slotSize, new Color(40, 40, 40, 255));
+
+        if (stack is not null && ItemRegistry.TryGetDefinition(stack.Value.ItemId, out var def))
+        {
+            var srcRect = TextureAtlas.GetPixelRectangle(def.Texture);
+            var dstRect = new Rectangle(x + 4, y + 4, slotSize - 8, slotSize - 8);
+            Raylib.DrawTexturePro(TextureAtlas.Texture, srcRect, dstRect,
+                Vector2.Zero, 0f, Color.White);
+            
+            if (stack.Value.Count > 1)
+                Raylib.DrawText(stack.Value.Count.ToString(),
+                    x + slotSize - 20, y + slotSize - 16, 12, Color.White);
+        }
+
+        Color border = hovered ? Color.White : new Color(80, 80, 80, 255);
+        int borderW = hovered ? 3 : 1;
+        Raylib.DrawRectangleLinesEx(new Rectangle(x, y, slotSize, slotSize), borderW, border);
+    }
     
-    private int GetSlotUnderCursor(int mx, int my)
+    private SlotHit? GetSlotUnderCursor(int mx, int my)
     {
         // Перевод координат мыши в координаты внутри сетки
         int relX = mx - startX;
         int relY = my - startY;
-        if (relX < 0 || relY < 0) return -1;    // Если курсор левее/выше сетки
+        if (relX < 0 || relY < 0) return null;    // Если курсор левее/выше сетки
+        if (relX >= totalW) return null;
     
         // Определение столбца/строки
         int step = slotSize + spacing;
         int col = relX / step;
-        int row = relY / step;      // Целочисленное деление позволяет это сделать
-    
-        if (col >= COLS || row >= ROWS) return -1;  // Если они получились больше чем у самой сетки
-    
-        // Проверка, что курсор не в промежутке
         int inSlotX = relX % step;
-        int inSlotY = relY % step;
-        if (inSlotX >= slotSize || inSlotY >= slotSize) return -1;      // В промежутке
+        if (inSlotX >= slotSize) return null;   // Промежуток между колонками
         
-        // Номер слота
-        if (row == 3) return col;
-        return 9 + row * 9 + col;
+        // Контейнер
+        if (relY < containerHeight)
+        {
+            if (_containerInventory == null) return null;
+            
+            int row = relY / step;
+            int inSlotY = relY % step;
+            if (inSlotY >= slotSize) return null;   // Промежуток между строками
+
+            int idx = row * COLS + col;
+            if (idx >= _containerInventory.Size) return null;   // Пустая ячейка в последнем ряду 
+            
+            return new SlotHit(_containerInventory, idx);
+        }
+        
+        relY -= containerHeight;
+        if (containerRows > 0)
+        {
+            if (relY < gapContainer) return null;   // В отступе
+            relY -= gapContainer;
+        }
+        
+        // Основной инвентарь
+        if (relY < mainHeight)
+        {
+            int row = relY / step;
+            int inSlotY = relY % step;
+            if (inSlotY >= slotSize) return null;
+            
+            return new SlotHit(_inventory, 9 + row * COLS + col);
+        }
+
+        relY -= mainHeight;
+        if (relY < gapHotbar) return null;      // В отступе
+        relY -= gapHotbar;
+        
+        // Хотбар
+        if (relY < slotSize) return new SlotHit(_inventory, col);
+
+        return null;
     }
+    
+    
+    private readonly record struct SlotHit(Inventory Inventory, int Index);
 }

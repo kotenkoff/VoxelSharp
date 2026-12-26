@@ -175,11 +175,11 @@ internal class Player
                 if (def.Container is not null)
                 {
                     var containerInv = def.Container.GetInventory(world, _currentHit.ToBlockPos());
-                    //OpenInventoryUI(containerInv);
+                    _inventoryUi.Open(containerInv);
                     handled = true;
                 }
                 
-                if (!input.LeftControl && def.OnInteract is not null)
+                if (!handled && !input.LeftControl && def.OnInteract is not null)
                 {
                     def.OnInteract.OnInteract(world, new BlockPos(_currentHit.X, _currentHit.Y, _currentHit.Z));
                     handled = true;
