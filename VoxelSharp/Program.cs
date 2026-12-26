@@ -4,6 +4,7 @@ using Serilog;
 using VoxelSharp.API;
 using VoxelSharp.API.Core;
 using VoxelSharp.API.Data;
+using VoxelSharp.API.Logging;
 using VoxelSharp.Assets;
 using VoxelSharp.Core;
 using VoxelSharp.Graphics;
@@ -25,6 +26,9 @@ internal static class Program
             .MinimumLevel.Debug()
             .WriteTo.Console(outputTemplate: "[{Timestamp:HH:mm:ss} {Level:u3}] {Message:lj}{NewLine}{Exception}")
             .CreateLogger();
+        ApiLog.SetSinks(
+            warn => Log.Warning("[API]: {Message}", warn),
+            error => Log.Error("[API]: {Message}", error));
         
         Raylib.SetTraceLogLevel(TraceLogLevel.Warning);
         Raylib.SetConfigFlags(ConfigFlags.VSyncHint);

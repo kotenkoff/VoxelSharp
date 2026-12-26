@@ -8,7 +8,7 @@ internal class ItemEntity
 {
     public Vector3 Position;
     public ItemStack Stack;
-    public float Age;
+    //public float Age;
 
     public Aabb GetAabb()
     {

@@ -1,5 +1,6 @@
 using System.Collections;
 using VoxelSharp.API.Core;
+using VoxelSharp.API.Logging;
 
 namespace VoxelSharp.API.Items;
 
@@ -56,15 +57,22 @@ public class Inventory(int size)
     public void SetSlot(int slot, ItemStack? stack)
     {
         if (slot < 0 || slot >= _slots.Length) return;
-
-        if (stack is not null)
+        if (stack is null || stack.Value.Count <= 0)
         {
-            var def = ItemRegistry.GetDefinition(stack.Value.ItemId);
-            if (stack.Value.Count >= def.MaxStack)
-            {
-                _slots[slot] = new ItemStack(stack.Value.ItemId, def.MaxStack);
-                return;
-            }
+            _slots[slot] = null;
+            return;
+        }
+
+        if (!ItemRegistry.TryGetDefinition(stack.Value.ItemId, out var def))
+        {
+            _slots[slot] = null;
+            return;
+        }
+        
+        if (stack.Value.Count > def.MaxStack)
+        {
+            ApiLog.Warning($"SetSlot: count {stack.Value.Count} > MaxStack {def.MaxStack} for {stack.Value.ItemId}, clamping");
+            stack = stack.Value with { Count = def.MaxStack };
         }
 
         _slots[slot] = stack;

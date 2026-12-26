@@ -75,8 +75,9 @@ internal class Player
             else if (!AnyUiOpen) _creativeMenu.Open();
         }
         
-        if (_creativeMenu.IsOpen) _creativeMenu.UpdateInput((int)input.MousePosition.X, (int)input.MousePosition.Y,
+        _creativeMenu.UpdateInput((int)input.MousePosition.X, (int)input.MousePosition.Y,
             ref _selectedSlot, _inventory);
+        _inventoryUi.UpdateInput(input, world, Position);
         
         IsGrounded = false;
 
@@ -245,6 +246,8 @@ internal class Player
 
     public void DrawHotbar(int screenWidth, int screenHeight)
     {
+        if (_inventoryUi.IsOpen) return;
+        
         const int slotSize = 48;
         const int spacing = 4;
         const int padding = 10;
