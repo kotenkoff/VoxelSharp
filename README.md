@@ -68,9 +68,13 @@ public class MyMod : IMod
 - BlockRegistry, BlockDefinition, IBlockData
 - ItemRegistry, ItemDefinition
 - Inventory, Identifier
+- DataRegistry
 
 
 These are the current limitations. The API is under active development — if you need something, open an issue.
+
+## Examples
+You can see other examples here: https://github.com/kotenkoff/VoxelSharp/tree/main/samples/.
 
 ## Where to get VoxelSharp
 Clone the repo: `git clone https://github.com/kotenkoff/VoxelSharp.git`.
