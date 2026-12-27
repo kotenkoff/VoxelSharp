@@ -31,12 +31,13 @@ internal class World : IWorldAccess
     /// <param name="wy">Позиция по Y в мировых координатах.</param>
     /// <param name="wz">Позиция по Z в мировых координатах.</param>
     /// <param name="loc">Имя блока.</param>
-    public void SetBlock(int wx, int wy, int wz, Identifier loc)
+    /// <param name="allowDrop">Дропать ли предмет?</param>
+    public void SetBlock(int wx, int wy, int wz, Identifier loc, bool allowDrop = false)
     {
         var oldBlockId = GetBlock(wx, wy, wz);
         var pos = new BlockPos(wx, wy, wz);
 
-        if (loc == Vanilla.BlockAir)
+        if (loc == VanillaBlocks.BlockAir)
         {
             // Ломание
             if (oldBlockId != 0 && BlockRegistry.TryGetBlockDefinition(oldBlockId, out var oldDef))
@@ -52,13 +53,13 @@ internal class World : IWorldAccess
                 if (!args.Handled)
                 {
                     oldDef.OnBroken?.OnBroken(args.Position);
-                    /*if (oldDef.DropsItem != null)
+                    if (oldDef.DropsItem is not null && allowDrop)
                         ItemEntities.Add(new ItemEntity()
                         {
                             Position = new Vector3(wx + .5f,  wy + .5f, wz + .5f),
                             Stack = new ItemStack(oldDef.DropsItem.Value, 1),
                             Age = 0
-                        });*/
+                        });
                 }
                 if (oldDef.DataId != null) RemoveBlockData(pos);
             }
@@ -92,7 +93,7 @@ internal class World : IWorldAccess
         }
         
         SetBlockSimple(wx, wy, wz,
-            loc == Vanilla.BlockAir ? (ushort)0 : BlockRegistry.TryGetId(loc, out var id) ? id : (ushort)0);
+            loc == VanillaBlocks.BlockAir ? (ushort)0 : BlockRegistry.TryGetId(loc, out var id) ? id : (ushort)0);
         
          
         
@@ -133,7 +134,7 @@ internal class World : IWorldAccess
     {
         return BlockRegistry.TryGetBlockDefinition(GetBlock(pos.X, pos.Y, pos.Z), out var def)
             ? def!.Name
-            : Vanilla.BlockAir;
+            : VanillaBlocks.BlockAir;
     }
 
     public BlockDefinition? GetBlockDefinition(BlockPos pos)
@@ -142,7 +143,7 @@ internal class World : IWorldAccess
         return def;
     }
 
-    public void SetBlock(BlockPos pos, Identifier block) => SetBlock(pos.X, pos.Y, pos.Z, block);
+    public void SetBlock(BlockPos pos, Identifier block, bool allowDrop = false) => SetBlock(pos.X, pos.Y, pos.Z, block, allowDrop);
 
     public bool TryGetBlockData<T>(BlockPos pos, out T data) where T : class, IBlockData
     {

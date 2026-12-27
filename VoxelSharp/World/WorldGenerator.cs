@@ -19,18 +19,18 @@ internal static class WorldGenerator
         for (int z = 0; z < Chunk.SIZE_Z; z++)
         for (int x = 0; x < Chunk.SIZE_X; x++)
         {
-            chunk.Set(z, 0, x, BlockRegistry.TryGetId(Vanilla.BlockTest1, out var id) ?  id : (ushort)0);
+            chunk.Set(z, 0, x, BlockRegistry.TryGetId(VanillaBlocks.BlockTest1, out var id) ?  id : (ushort)0);
         }
     }
     
     public static void GenerateTerrain(Chunk chunk)
     {
         // Кешируем ID
-        ushort stoneId = IdOf(Vanilla.BlockTest2);
-        ushort dirtId = IdOf(Vanilla.BlockDirty);
-        ushort grassId = IdOf(Vanilla.BlockTest1);
-        ushort sandId = IdOf(Vanilla.BlockSand);
-        ushort snowId = IdOf(Vanilla.BlockSnow);
+        ushort stoneId = IdOf(VanillaBlocks.BlockTest2);
+        ushort dirtId = IdOf(VanillaBlocks.BlockDirty);
+        ushort grassId = IdOf(VanillaBlocks.BlockTest1);
+        ushort sandId = IdOf(VanillaBlocks.BlockSand);
+        ushort snowId = IdOf(VanillaBlocks.BlockSnow);
         
         for (int z = 0; z < Chunk.SIZE_Z; z++)
         for (int x = 0; x < Chunk.SIZE_X; x++)
@@ -74,10 +74,10 @@ internal static class WorldGenerator
 
     private static BiomeParams BiomeParamsOf(BiomeType b) => b switch
     {
-        BiomeType.Desert => new(60, 4, Vanilla.BlockSand, Vanilla.BlockSand),
-        BiomeType.Plains    => new(64, 10, Vanilla.BlockTest1, Vanilla.BlockDirty),
-        BiomeType.Forest    => new(66, 14, Vanilla.BlockTest1, Vanilla.BlockDirty),
-        BiomeType.Mountains => new(72, 28, Vanilla.BlockTest2, Vanilla.BlockTest2),
+        BiomeType.Desert => new(60, 4, VanillaBlocks.BlockSand, VanillaBlocks.BlockSand),
+        BiomeType.Plains    => new(64, 10, VanillaBlocks.BlockTest1, VanillaBlocks.BlockDirty),
+        BiomeType.Forest    => new(66, 14, VanillaBlocks.BlockTest1, VanillaBlocks.BlockDirty),
+        BiomeType.Mountains => new(72, 28, VanillaBlocks.BlockTest2, VanillaBlocks.BlockTest2),
         _ => throw new ArgumentOutOfRangeException(nameof(b))
     };
 
@@ -113,8 +113,8 @@ internal static class WorldGenerator
 
     private static void PlaceTrees(Chunk chunk)
     {
-        ushort woodId = IdOf(Vanilla.BlockWood);
-        ushort leavesId = IdOf(Vanilla.BlockLeaves);
+        ushort woodId = IdOf(VanillaBlocks.BlockWood);
+        ushort leavesId = IdOf(VanillaBlocks.BlockLeaves);
         
         // Детерминированный Random на чанк — деревья одинаковые при перезагрузке
         var rng = new Random(Hash(chunk.Pos.X, chunk.Pos.Z, _seed));

@@ -4,6 +4,7 @@ using VoxelSharp.API.Core;
 using VoxelSharp.API.Data;
 using VoxelSharp.API.Helpers;
 using VoxelSharp.API.Items;
+using VoxelSharp.API.Tools;
 
 namespace VoxelSharp.World.VanillaWorld;
 
@@ -13,39 +14,57 @@ public static class VanillaGame
     {
         try
         {
-            BlockItems.RegisterSimple(Vanilla.BlockTest1, "vanilla:textures/block1.png");
-            BlockItems.RegisterSimple(Vanilla.BlockTest2, "vanilla:textures/block2.png");
-            BlockItems.RegisterSimple(Vanilla.BlockDirty, "vanilla:textures/dirty.png");
-            BlockItems.RegisterSimple(Vanilla.BlockSand, "vanilla:textures/sand.png");
-            BlockItems.RegisterSimple(Vanilla.BlockSnow, "vanilla:textures/snow.png");
-            BlockItems.RegisterSimple(Vanilla.BlockWood, "vanilla:textures/wood.png");
-            BlockItems.RegisterSimple(Vanilla.BlockLeaves, "vanilla:textures/leaves.png");
+            BlockItems.RegisterSimple(VanillaBlocks.BlockTest1, "vanilla:textures/block1.png");
+            BlockItems.RegisterSimple(VanillaBlocks.BlockTest2, "vanilla:textures/block2.png");
+            BlockItems.RegisterSimple(VanillaBlocks.BlockDirty, "vanilla:textures/dirty.png");
+            BlockItems.RegisterSimple(VanillaBlocks.BlockSand, "vanilla:textures/sand.png");
+            BlockItems.RegisterSimple(VanillaBlocks.BlockSnow, "vanilla:textures/snow.png");
+            BlockItems.RegisterSimple(VanillaBlocks.BlockLeaves, "vanilla:textures/leaves.png");
             
-           BlockRegistry.Register(new BlockDefinition(Vanilla.BlockChest,
+            BlockItems.RegisterSimpleWithBlockDef(new BlockDefinition(VanillaBlocks.BlockWood,
+                TexturesIds.Uniform(Identifier.Parse("vanilla:textures/wood.png")))
+            {
+                DropsItem = VanillaBlocks.BlockWood,
+                Hardness = 1.5f,
+                PreferredTool = VanillaTools.ToolAxe
+            }, "vanilla:textures/wood.png");
+            
+           BlockRegistry.Register(new BlockDefinition(VanillaBlocks.BlockChest,
                TexturesIds.Uniform(Identifier.Parse("vanilla:textures/chest.png")))
            {
-               DropsItem = Vanilla.BlockChest,
+               DropsItem = VanillaBlocks.BlockChest,
                DataId = Identifier.Parse("vanilla:chest_data"),
                Container = new VanillaChestContainer()
            });
-           ItemRegistry.Register(new ItemDefinition(Vanilla.BlockChest, Identifier.Parse("vanilla:textures/chest.png"))
+           ItemRegistry.Register(new ItemDefinition(VanillaBlocks.BlockChest, Identifier.Parse("vanilla:textures/chest.png"))
            {
-               PlacesBlock = Vanilla.BlockChest,
+               PlacesBlock = VanillaBlocks.BlockChest,
            });
            DataRegistry.Register(Identifier.Parse("vanilla:chest_data"), () => new VanillaChestData());
 
-           BlockRegistry.Register(new BlockDefinition(Vanilla.BlockFurnace,
+           BlockRegistry.Register(new BlockDefinition(VanillaBlocks.BlockFurnace,
                TexturesIds.Uniform(Identifier.Parse("vanilla:textures/furnace.png")))
            {
-               DropsItem = Vanilla.BlockFurnace,
+               DropsItem = VanillaBlocks.BlockFurnace,
                DataId = Identifier.Parse("vanilla:furnace_data"),
                Container = new VanillaFurnaceContainer()
            });
-           ItemRegistry.Register(new ItemDefinition(Vanilla.BlockFurnace, Identifier.Parse("vanilla:textures/furnace.png"))
+           ItemRegistry.Register(new ItemDefinition(VanillaBlocks.BlockFurnace, Identifier.Parse("vanilla:textures/furnace.png"))
            {
-               PlacesBlock = Vanilla.BlockFurnace
+               PlacesBlock = VanillaBlocks.BlockFurnace
            });
            DataRegistry.Register(Identifier.Parse("vanilla:furnace_data"), () => new VanillaFurnaceData());
+
+           #region Tools
+
+           ItemRegistry.Register(new ItemDefinition(Identifier.Parse("vanilla:wooden_axe"),
+               Identifier.Parse("vanilla:textures/axe.png"))
+           {
+               MaxStack = 1,
+               ToolType = VanillaTools.ToolAxe
+           });
+
+           #endregion
         }
         catch (Exception e)
         {

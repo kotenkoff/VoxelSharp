@@ -53,7 +53,7 @@ public class VanillaFurnaceData : ITickingBlockData
         if (BurnTime <= 0 && CookProgress == 0 && Inventory[1] is null)
             return false;
         
-        if (BurnTime <= 0 && Inventory[0] is not null && Inventory[1] is not null && Inventory[1]!.Value.ItemId == Vanilla.BlockWood)
+        if (BurnTime <= 0 && Inventory[0] is not null && Inventory[1] is not null && Inventory[1]!.Value.ItemId == VanillaBlocks.BlockWood)
         {
             Inventory.ConsumeOne(1);
             BurnTime = 10f;
@@ -63,7 +63,7 @@ public class VanillaFurnaceData : ITickingBlockData
             CookProgress += dt;
             if (CookProgress >= MaxCookTime)
             {
-                Inventory.AddOne(2, Vanilla.BlockDirty);
+                Inventory.AddOne(2, VanillaBlocks.BlockDirty);
                 Inventory.ConsumeOne(0);
                 CookProgress = 0f;
             }

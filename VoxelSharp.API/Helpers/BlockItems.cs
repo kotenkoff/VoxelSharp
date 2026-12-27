@@ -38,4 +38,22 @@ public static class BlockItems
             MaxStack = 64
         });
     }
+
+
+    public static void RegisterSimpleWithBlockDef(BlockDefinition blockDef, string itemTexture) =>
+        RegisterSimpleWithBlockDef(blockDef, Identifier.Parse(itemTexture));
+    public static void RegisterSimpleWithBlockDef(BlockDefinition blockDef, Identifier itemTexture)
+    {
+        BlockRegistry.Register(blockDef);
+        ItemRegistry.Register(new ItemDefinition(blockDef.Name, itemTexture)
+        {
+            PlacesBlock = blockDef.Name
+        });
+    }
+
+    public static void RegisterWithDefs(BlockDefinition blockDef, ItemDefinition itemDef)
+    {
+        BlockRegistry.Register(blockDef);
+        ItemRegistry.Register(itemDef);
+    }
 }

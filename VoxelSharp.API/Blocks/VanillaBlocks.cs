@@ -2,7 +2,7 @@ using VoxelSharp.API.Core;
 
 namespace VoxelSharp.API.Blocks;
 
-public static class Vanilla
+public static class VanillaBlocks
 {
     public static readonly Identifier BlockAir = Identifier.Parse("vanilla:air");
     public static readonly Identifier BlockTest1 = Identifier.Parse("vanilla:test1");

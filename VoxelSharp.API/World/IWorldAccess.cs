@@ -7,7 +7,7 @@ public interface IWorldAccess
 {
     public Identifier GetBlock(BlockPos pos);
     public BlockDefinition? GetBlockDefinition(BlockPos pos);
-    public void SetBlock(BlockPos pos, Identifier block);
+    public void SetBlock(BlockPos pos, Identifier block, bool allowDrop = false);
 
     public bool TryGetBlockData<T>(BlockPos pos, out T data) where T : class, IBlockData;
     public void SetBlockData(BlockPos pos, IBlockData data);

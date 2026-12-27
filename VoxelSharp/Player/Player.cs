@@ -49,6 +49,12 @@ internal class Player
     };
     private bool _canLook = true;
 
+    private BlockPos? _miningTarget;
+    private float _miningProgress;
+    private float _breakTime;
+    private bool _newBlock;
+    private bool _canDrop;
+
 
     public Player()
     {
@@ -139,7 +145,6 @@ internal class Player
                 _inventory.TryAdd(item.Stack, out var leftover);
                 if (leftover is null)
                 {
-                    Log.Debug("[PLAYER]: Получен предмет '{ItemName}'", item.Stack.ItemId);
                     return true;
                 }
                 item.Stack = leftover.Value;
@@ -150,7 +155,7 @@ internal class Player
         
     }
 
-    public void UpdateRaycast(World.World world, FrameInput input)
+    public void UpdateRaycast(World.World world, float dt, FrameInput input)
     {
         if (AnyUiOpen) return;
         
@@ -159,51 +164,97 @@ internal class Player
         
         _currentHit = Raycaster.Raycast(world, rayOrigin, rayDir);
 
+        BlockDefinition? blockDef = null;
+        
         if (_currentHit.IsHit)
+            blockDef = BlockRegistry.GetDefinition(world.GetBlock(_currentHit.ToBlockPos()));
+        
+        if (input.LeftClick)
         {
-            if (input.LeftClick)
+            _miningTarget = null;
+            _miningProgress = 0f;
+            _newBlock = true;
+        }
+        
+        if (input.LeftClickHeld)
+        {
+            if (_currentHit.IsHit)
             {
-                //Log.Debug("[PLAYER]: Игрок попал в блок по {X}, {Y}, {Z}", hit.X, hit.Y, hit.Z);
-                world.SetBlock(_currentHit.X, _currentHit.Y, _currentHit.Z, Vanilla.BlockAir);
-            }
-            if (input.RightClick)
-            {
-                var def = BlockRegistry.GetDefinition(world.GetBlock(_currentHit.X, 
-                    _currentHit.Y, _currentHit.Z));
-                bool handled = false;
-
-                if (def.Container is not null)
+                if (_newBlock)
                 {
-                    var containerInv = def.Container.GetInventory(world, _currentHit.ToBlockPos());
-                    _inventoryUi.Open(containerInv, _currentHit.ToBlockPos());
-                    handled = true;
+                    float toolSpeed = 1f;
+                    Identifier? toolType = null;
+
+                    var heldItem = _inventory[_selectedSlot];
+                    if (heldItem is not null && ItemRegistry.TryGetDefinition(heldItem.Value.ItemId, out var itemDef))
+                    {
+                        toolSpeed = itemDef.MiningSpeed;
+                        toolType = itemDef.ToolType;
+                    }
+
+                    float effectiveSpeed = toolSpeed;
+                    if (blockDef!.PreferredTool is not null && toolType != blockDef.PreferredTool)
+                        effectiveSpeed *= 0.3f;     // Не подходящий инструмент - штраф 70%
+
+                    _breakTime = blockDef.Hardness / effectiveSpeed;
+                    _canDrop = toolSpeed >= blockDef.MinMiningSpeed;
                 }
                 
-                if (!handled && !input.LeftControl && def.OnInteract is not null)
+                if (_miningTarget == _currentHit.ToBlockPos())
+                    _miningProgress += dt / _breakTime;
+                else
                 {
-                    def.OnInteract.OnInteract(world, new BlockPos(_currentHit.X, _currentHit.Y, _currentHit.Z));
-                    handled = true;
+                    _miningTarget = _currentHit.ToBlockPos();
+                    _miningProgress = 0;
+                    _newBlock = true;
                 }
                 
-                if (handled) return;
-                
-                int px = _currentHit.X + _currentHit.NormalX;
-                int py = _currentHit.Y + _currentHit.NormalY;
-                int pz = _currentHit.Z + _currentHit.NormalZ;
-                
-                var blockAabb = Aabb.GetBlockAabb(px, py, pz);
-                
-                if (Aabb.Intersects(blockAabb, GetAabb())) return;
-
-                var stack = _inventory[_selectedSlot];
-                if (stack is null) return;
-
-                var itemDef = ItemRegistry.GetDefinition(stack.Value.ItemId);
-                if (itemDef.PlacesBlock is null) return;    // Предмет не ставит блоки (еда или инструмент)
-
-                world.SetBlock(px, py, pz, itemDef.PlacesBlock.Value);
-                _inventory.ConsumeOne(_selectedSlot);
+                if (_miningProgress >= 1f)
+                    world.SetBlock(_currentHit.ToBlockPos(), VanillaBlocks.BlockAir, _canDrop);
             }
+            else
+            {
+                _miningTarget = null;
+                _miningProgress = 0f;
+                _newBlock = true;
+            }
+        }
+        
+        if (input.RightClick && _currentHit.IsHit)
+        {
+            bool handled = false;
+
+            if (blockDef!.Container is not null)
+            {
+                var containerInv = blockDef.Container.GetInventory(world, _currentHit.ToBlockPos());
+                _inventoryUi.Open(containerInv, _currentHit.ToBlockPos());
+                handled = true;
+            }
+                
+            if (!handled && !input.LeftControl && blockDef.OnInteract is not null)
+            {
+                blockDef.OnInteract.OnInteract(world, new BlockPos(_currentHit.X, _currentHit.Y, _currentHit.Z));
+                handled = true;
+            }
+                
+            if (handled) return;
+                
+            int px = _currentHit.X + _currentHit.NormalX;
+            int py = _currentHit.Y + _currentHit.NormalY;
+            int pz = _currentHit.Z + _currentHit.NormalZ;
+                
+            var blockAabb = Aabb.GetBlockAabb(px, py, pz);
+                
+            if (Aabb.Intersects(blockAabb, GetAabb())) return;
+
+            var stack = _inventory[_selectedSlot];
+            if (stack is null) return;
+
+            var itemDef = ItemRegistry.GetDefinition(stack.Value.ItemId);
+            if (itemDef.PlacesBlock is null) return;    // Предмет не ставит блоки (еда или инструмент)
+
+            world.SetBlock(px, py, pz, itemDef.PlacesBlock.Value);
+            _inventory.ConsumeOne(_selectedSlot);
         }
     }
 

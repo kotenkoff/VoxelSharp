@@ -74,7 +74,7 @@ internal class Game
             
             
             _player.Update(World, deltaTime, input);
-            _player.UpdateRaycast(World, input);
+            _player.UpdateRaycast(World, deltaTime, input);
             _player.UpdateHotbarInput(input);
             input.ConsumeMouseDelta();
 
