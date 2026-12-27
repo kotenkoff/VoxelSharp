@@ -16,10 +16,36 @@ public class VanillaFurnaceData : ITickingBlockData
     
     public void Write(BinaryWriter writer)
     {
+        // Поля
+        writer.Write(BurnTime);
+        writer.Write(CookProgress);
+        
+        // Слоты
+        var filledSlots = Inventory.GetFilledSlots().ToArray();
+        writer.Write(filledSlots.Length);
+        foreach (var (index, stack) in filledSlots)
+        {
+            writer.Write(index);
+            writer.Write(stack.ItemId.ToString());
+            writer.Write(stack.Count);
+        }
     }
 
     public void Read(BinaryReader reader)
     {
+        // Поля
+        BurnTime = reader.ReadSingle();
+        CookProgress = reader.ReadSingle();
+        
+        // Слоты
+        var filledSlotCount = reader.ReadInt32();
+        for (int i = 0; i < filledSlotCount; i++)
+        {
+            var index = reader.ReadInt32();
+            var id = reader.ReadString();
+            var count = reader.ReadInt32();
+            Inventory.SetSlot(index, new ItemStack(Identifier.Parse(id), count));
+        }
     }
 
     public bool OnTick(IWorldAccess world, BlockPos pos, float dt)
@@ -38,6 +64,7 @@ public class VanillaFurnaceData : ITickingBlockData
             if (CookProgress >= MaxCookTime)
             {
                 Inventory.AddOne(2, Vanilla.BlockDirty);
+                Inventory.ConsumeOne(0);
                 CookProgress = 0f;
             }
         }

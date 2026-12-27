@@ -108,7 +108,7 @@ public class Inventory(int size)
     }
 
 
-    public IEnumerable<(int index, ItemStack stack)> FilledSlots()
+    public IEnumerable<(int index, ItemStack stack)> GetFilledSlots()
     {
         for (int i = 0; i < _slots.Length; i++)
             if (_slots[i] is { } stack)

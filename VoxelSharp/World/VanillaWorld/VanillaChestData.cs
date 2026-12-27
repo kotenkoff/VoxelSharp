@@ -11,7 +11,7 @@ public class VanillaChestData : IBlockData
     
     public void Write(BinaryWriter writer)
     {
-        var filledSlots = Inventory.FilledSlots().ToArray();
+        var filledSlots = Inventory.GetFilledSlots().ToArray();
         writer.Write(filledSlots.Length);
         foreach (var (index, stack) in filledSlots)
         {

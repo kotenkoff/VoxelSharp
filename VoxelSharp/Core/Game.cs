@@ -30,7 +30,10 @@ internal class Game
 
     private readonly CompositeFormat _debugTemplate = CompositeFormat.Parse("{0} FPS\nPlayer XYZ - {1:N1}\n{2}");
     
-    const float TICK_RATE = 1f / 20f;
+    private const float TICK_RATE = 1f / 20f;
+    private const float MAX_ACCUMULATOR = TICK_RATE * 5; 
+    private float _tickAccumulator;
+    private long _tickCount;
     
     public void Run()
     {
@@ -54,8 +57,6 @@ internal class Game
                 else Thread.Sleep(1);
             }
         });
-
-        
         
 
         var input = new FrameInput();
@@ -76,8 +77,14 @@ internal class Game
             _player.UpdateRaycast(World, input);
             _player.UpdateHotbarInput(input);
             input.ConsumeMouseDelta();
-            
-            WorldTick(TICK_RATE, input);
+
+            _tickAccumulator = Math.Min(_tickAccumulator + deltaTime, MAX_ACCUMULATOR);
+            while (_tickAccumulator >= TICK_RATE)
+            {
+                WorldTick(TICK_RATE, input);
+                _tickAccumulator -= TICK_RATE;
+                _tickCount++;
+            }
             
             input.Consume();
             
