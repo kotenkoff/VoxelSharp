@@ -13,4 +13,5 @@ public static class Vanilla
     public static readonly Identifier BlockWood = Identifier.Parse("vanilla:wood");
     public static readonly Identifier BlockLeaves = Identifier.Parse("vanilla:leaves");
     public static readonly Identifier BlockChest = Identifier.Parse("vanilla:chest");
+    public static readonly Identifier BlockFurnace = Identifier.Parse("vanilla:furnace");
 }

@@ -4,6 +4,7 @@ using System.Numerics;
 using System.Text;
 using Raylib_cs;
 using Serilog;
+using VoxelSharp.API.Events;
 using VoxelSharp.API.Items;
 using VoxelSharp.Graphics;
 using VoxelSharp.Player;
@@ -88,6 +89,10 @@ internal class Game
     {
         World.UpdateChunks(_player.Position, _chunksRadius, _rebuildRequests, _chunkMeshes);
         World.FlushDirtyChunks(_rebuildRequests);
+        
+        World.TickActiveBlocks(deltaTime);
+        
+        ModEvents.InvokeWorldTick();
     }
 
     private void Render(int screenWidth, int screenHeight)

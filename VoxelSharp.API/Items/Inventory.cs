@@ -90,6 +90,23 @@ public class Inventory(int size)
             : null;
     }
 
+    public void AddOne(int slot, Identifier? itemId = null)
+    {
+        if (slot < 0 || slot >= _slots.Length) return;
+        
+        var stack = _slots[slot];
+        if (stack is null && itemId is null) return;
+
+        if (stack is not null)
+        {
+            SetSlot(slot, new ItemStack(stack.Value.ItemId, stack.Value.Count + 1));
+        }
+        else if (stack is null && itemId is not null)
+        {
+            SetSlot(slot, new ItemStack(itemId.Value, 1));
+        }
+    }
+
 
     public IEnumerable<(int index, ItemStack stack)> FilledSlots()
     {

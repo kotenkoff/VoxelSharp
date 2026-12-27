@@ -14,12 +14,13 @@ namespace VoxelSharp.World;
 
 internal class World : IWorldAccess
 {
-    public ConcurrentDictionary<ChunkPos, Chunk> Chunks = new();
+    public readonly ConcurrentDictionary<ChunkPos, Chunk> Chunks = new();
     
-    private ConcurrentDictionary<BlockPos, IBlockData> _blocksData = new();
-    private ConcurrentDictionary<ChunkPos, byte> _dirtyChunks = new();
+    private readonly ConcurrentDictionary<BlockPos, IBlockData> _blocksData = new();
+    private readonly Dictionary<BlockPos, ITickingBlockData> _activeTickers = new();
+    private readonly ConcurrentDictionary<ChunkPos, byte> _dirtyChunks = new();
 
-    public List<ItemEntity> ItemEntities = new();
+    public readonly List<ItemEntity> ItemEntities = new();
     
     private ChunkPos _lastCenter = new(int.MinValue, int.MinValue);
     
@@ -71,7 +72,11 @@ internal class World : IWorldAccess
             if (oldBlockId != 0 && BlockRegistry.TryGetBlockDefinition(oldBlockId, out var oldDef))
             {
                 oldDef!.OnBroken?.OnBroken(pos);
-                if (oldDef.DataId != null) RemoveBlockData(pos);
+                if (oldDef.DataId != null)
+                {
+                    DeactivateBlock(pos);
+                    RemoveBlockData(pos);
+                }
             }
 
             var args = new BlockPlacedArgs()
@@ -150,9 +155,36 @@ internal class World : IWorldAccess
         return false;
     }
 
-    public void SetBlockData(BlockPos pos, IBlockData data) => _blocksData[pos] = data;
-    
+    public void SetBlockData(BlockPos pos, IBlockData data)
+    {
+        _blocksData[pos] = data;
+        if (data is ITickingBlockData ticker)
+            _activeTickers[pos] = ticker;
+    }
+
     public void RemoveBlockData(BlockPos pos) => _blocksData.Remove(pos, out _);
+
+
+    public void ActivateBlock(BlockPos pos)
+    {
+        if (_blocksData.TryGetValue(pos, out var data) && data is ITickingBlockData ticker)
+            _activeTickers[pos] = ticker;
+    }
+
+    public void DeactivateBlock(BlockPos pos) => _activeTickers.Remove(pos);
+
+    public void TickActiveBlocks(float dt)
+    {
+        var keys = _activeTickers.Keys.ToArray();   // Копия - не менять словарь в цикле
+        foreach (var pos in keys)
+        {
+            if (!_activeTickers.TryGetValue(pos, out var ticker)) continue;
+
+            bool keepTicking = ticker.OnTick(this, pos, dt);
+            if (!keepTicking)
+                _activeTickers.Remove(pos);
+        }
+    }
     
     
     public void UpdateChunks(Vector3 camPos, int radius, ConcurrentQueue<ChunkPos> rebuildQueue,

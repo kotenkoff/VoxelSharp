@@ -1,6 +1,8 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using Raylib_cs;
 using Serilog;
+using VoxelSharp.API.Core;
 using VoxelSharp.API.Items;
 using VoxelSharp.Core;
 using VoxelSharp.Graphics;
@@ -13,14 +15,16 @@ internal class InventoryUi(Inventory inventory)
     private readonly Inventory _inventory = inventory;
     private Inventory? _containerInventory;
     private ItemStack? _holding;
+    private BlockPos? _containerPos;
     
     public bool IsOpen { get; private set; }
 
 
-    public void Open(Inventory? container = null)
+    public void Open(Inventory? container = null, BlockPos? containerPos = null)
     {
         IsOpen = true;
         _containerInventory = container;
+        _containerPos = containerPos;
         _holding = null;
         Raylib.EnableCursor();
     }
@@ -56,6 +60,7 @@ internal class InventoryUi(Inventory inventory)
             if (hit is null) return;
 
             var current = hit.Value.Inventory[hit.Value.Index];
+            bool isContainer = hit.Value.Inventory == _containerInventory;
 
             if (_holding is null)
             {
@@ -63,11 +68,17 @@ internal class InventoryUi(Inventory inventory)
                 
                 _holding = current;
                 hit.Value.Inventory.SetSlot(hit.Value.Index, null);
+                
+                if (_containerPos is not null)
+                    world.ActivateBlock(_containerPos.Value);
             }
             else if (_holding is not null && current is null)
             {
                 hit.Value.Inventory.SetSlot(hit.Value.Index, _holding);
                 _holding = null;
+                
+                if (_containerPos is not null)
+                    world.ActivateBlock(_containerPos.Value);
             }
             else if (_holding is not null && current is not null)
             {
@@ -78,11 +89,17 @@ internal class InventoryUi(Inventory inventory)
                     hit.Value.Inventory.SetSlot(hit.Value.Index, current.Value with { Count = current.Value.Count + add });
                     _holding = _holding.Value with { Count = _holding.Value.Count - add };
                     if (_holding.Value.Count == 0) _holding = null;
+                    
+                    if (_containerPos is not null)
+                        world.ActivateBlock(_containerPos.Value);
                 }
                 else
                 {
                     hit.Value.Inventory.SetSlot(hit.Value.Index, _holding);
                     _holding = current;
+                    
+                    if (_containerPos is not null)
+                        world.ActivateBlock(_containerPos.Value);
                 }
             }
         }
@@ -99,8 +116,8 @@ internal class InventoryUi(Inventory inventory)
     private const int slotSize = 48;
     private const int spacing = 4;
     private const int totalW = COLS * slotSize + (COLS - 1) * spacing;
-    private const int gapContainer = 15;
-    private const int gapHotbar = 15;
+    private const int gapContainer = 50;
+    private const int gapHotbar = 25;
     
     public void Draw(int screenWidth, int screenHeight)
     {

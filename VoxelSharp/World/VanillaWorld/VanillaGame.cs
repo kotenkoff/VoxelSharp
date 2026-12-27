@@ -33,6 +33,19 @@ public static class VanillaGame
                PlacesBlock = Vanilla.BlockChest,
            });
            DataRegistry.Register(Identifier.Parse("vanilla:chest_data"), () => new VanillaChestData());
+
+           BlockRegistry.Register(new BlockDefinition(Vanilla.BlockFurnace,
+               TexturesIds.Uniform(Identifier.Parse("vanilla:textures/furnace.png")))
+           {
+               DropsItem = Vanilla.BlockFurnace,
+               DataId = Identifier.Parse("vanilla:furnace_data"),
+               Container = new VanillaFurnaceContainer()
+           });
+           ItemRegistry.Register(new ItemDefinition(Vanilla.BlockFurnace, Identifier.Parse("vanilla:textures/furnace.png"))
+           {
+               PlacesBlock = Vanilla.BlockFurnace
+           });
+           DataRegistry.Register(Identifier.Parse("vanilla:furnace_data"), () => new VanillaFurnaceData());
         }
         catch (Exception e)
         {

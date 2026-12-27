@@ -175,7 +175,7 @@ internal class Player
                 if (def.Container is not null)
                 {
                     var containerInv = def.Container.GetInventory(world, _currentHit.ToBlockPos());
-                    _inventoryUi.Open(containerInv);
+                    _inventoryUi.Open(containerInv, _currentHit.ToBlockPos());
                     handled = true;
                 }
                 
