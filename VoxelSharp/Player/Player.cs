@@ -220,25 +220,52 @@ internal class Player
             }
         }
         
-        if (input.RightClick && _currentHit.IsHit)
+        if (input.RightClick)
         {
-            bool handled = false;
-
-            if (blockDef!.Container is not null)
+            if (_currentHit.IsHit && blockDef!.Container is not null)
             {
                 var containerInv = blockDef.Container.GetInventory(world, _currentHit.ToBlockPos());
                 _inventoryUi.Open(containerInv, _currentHit.ToBlockPos());
-                handled = true;
+                return;
             }
                 
-            if (!handled && !input.LeftControl && blockDef.OnInteract is not null)
+            if (_currentHit.IsHit && !input.LeftControl && blockDef!.OnInteract is not null)
             {
                 blockDef.OnInteract.OnInteract(world, new BlockPos(_currentHit.X, _currentHit.Y, _currentHit.Z));
-                handled = true;
+                return;
             }
                 
-            if (handled) return;
-                
+            var stack = _inventory[_selectedSlot];
+            if (stack is null) return;
+
+            var itemDef = ItemRegistry.GetDefinition(stack.Value.ItemId);
+
+            if (itemDef.ToolType is not null && _currentHit.IsHit)
+            {
+                if (itemDef.OnUseOnBlock?.OnUseOnBlock(new ItemUseArgs()
+                    {
+                        World = world,
+                        ItemId = stack.Value.ItemId,
+                        IsSneaking = input.LeftControl,
+                        Stack = stack.Value,
+                        TargetBlock = _currentHit.ToBlockPos(),
+                        TargetNormal = _currentHit.NormalToVec3()
+                    }) != ItemUseResult.Pass)
+                    return;
+            }
+            
+            if (itemDef.ToolType is not null && !_currentHit.IsHit)
+            {
+                if (itemDef.OnUse?.OnUse(new ItemUseArgs()
+                    {
+                        World = world,
+                        ItemId = stack.Value.ItemId,
+                        IsSneaking = input.LeftControl,
+                        Stack = stack.Value
+                    }) != ItemUseResult.Pass)
+                    return;
+            }
+            
             int px = _currentHit.X + _currentHit.NormalX;
             int py = _currentHit.Y + _currentHit.NormalY;
             int pz = _currentHit.Z + _currentHit.NormalZ;
@@ -246,12 +273,7 @@ internal class Player
             var blockAabb = Aabb.GetBlockAabb(px, py, pz);
                 
             if (Aabb.Intersects(blockAabb, GetAabb())) return;
-
-            var stack = _inventory[_selectedSlot];
-            if (stack is null) return;
-
-            var itemDef = ItemRegistry.GetDefinition(stack.Value.ItemId);
-            if (itemDef.PlacesBlock is null) return;    // Предмет не ставит блоки (еда или инструмент)
+            if (itemDef.PlacesBlock is null) return;
 
             world.SetBlock(px, py, pz, itemDef.PlacesBlock.Value);
             _inventory.ConsumeOne(_selectedSlot);

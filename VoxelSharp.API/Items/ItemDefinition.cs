@@ -18,7 +18,6 @@ public class ItemDefinition(Identifier name, Identifier texture)
     public float MiningSpeed { get; init; } = 1f;   // скорость (1 = рука)
     public float Durability { get; init; } = 0f;    // прочность, 0 = бесконечный (пока)
     
-    public IItemOnMine? OnMine { get; init; }
-    public IItemOnBlockBroken? OnBlockBroken { get; init; }
     public IItemOnUse? OnUse { get; init; }
+    public IItemOnUseOnBlock? OnUseOnBlock { get; init; }
 }
