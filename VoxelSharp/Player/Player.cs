@@ -6,6 +6,7 @@ using Serilog;
 using VoxelSharp.API.Blocks;
 using VoxelSharp.API.Core;
 using VoxelSharp.API.Items;
+using VoxelSharp.API.Recipes;
 using VoxelSharp.Core;
 using VoxelSharp.Graphics;
 using VoxelSharp.World;
@@ -34,10 +35,13 @@ internal class Player
 
     private Inventory _inventory = new(36);
     private int _selectedSlot;
+
+    private CraftingGrid _craftingGrid = new(3, 3);
     
     private CreativeMenu _creativeMenu = new();
     private InventoryUi _inventoryUi;
-    public bool AnyUiOpen => _creativeMenu.IsOpen || _inventoryUi.IsOpen;
+    private CraftingUi _craftingUi;
+    public bool AnyUiOpen => _creativeMenu.IsOpen || _inventoryUi.IsOpen || _craftingUi.IsOpen;
     
     public Camera3D Camera = new()
     {
@@ -55,31 +59,45 @@ internal class Player
     private bool _newBlock;
     private bool _canDrop;
 
+    private GameMode _mode = GameMode.Creative;
+
 
     public Player()
     {
         _inventoryUi = new InventoryUi(_inventory);
+        _craftingUi = new CraftingUi(_inventory, _craftingGrid);
     }
     
 
     public void Update(World.World world, float dt, FrameInput input)
     {
+        // Обработка ввода
         if (input.EscPressed)
         {
             if (_inventoryUi.IsOpen) _inventoryUi.Close(world, Position);
             else if (_creativeMenu.IsOpen) _creativeMenu.Close();
+            else if (_craftingUi.IsOpen) _craftingUi.Close(world, Position);
         }
         else if (input.MenuPressed)
         {
             if (_inventoryUi.IsOpen) _inventoryUi.Close(world, Position);
             else if (_creativeMenu.IsOpen) _creativeMenu.Close();
+            else if (_craftingUi.IsOpen) _craftingUi.Close(world, Position);
             else _inventoryUi.Open();   // только инвентарь игрока
         }
-        else if (input.CreativeMenuPressed)
+        else if (input.CreativeMenuPressed && _mode == GameMode.Creative)
         {
             if (_creativeMenu.IsOpen) _creativeMenu.Close();
             else if (!AnyUiOpen) _creativeMenu.Open();
         }
+        else if (input.CraftedMenuPressed)
+        {
+            if (_craftingUi.IsOpen) _craftingUi.Close(world, Position);
+            else if (!AnyUiOpen) _craftingUi.Open();
+        }
+        else if (input.F4)
+            _mode = _mode == GameMode.Creative ? GameMode.Survival : GameMode.Creative;
+        
         
         _creativeMenu.UpdateInput((int)input.MousePosition.X, (int)input.MousePosition.Y,
             ref _selectedSlot, _inventory);
@@ -171,12 +189,17 @@ internal class Player
         
         if (input.LeftClick)
         {
-            _miningTarget = null;
-            _miningProgress = 0f;
-            _newBlock = true;
+            if (_mode == GameMode.Survival)
+            {
+                _miningTarget = null;
+                _miningProgress = 0f;
+                _newBlock = true;
+            }
+            else
+                world.SetBlock(_currentHit.ToBlockPos(), VanillaBlocks.BlockAir);
         }
         
-        if (input.LeftClickHeld)
+        if (input.LeftClickHeld && _mode == GameMode.Survival)
         {
             if (_currentHit.IsHit)
             {
@@ -276,7 +299,7 @@ internal class Player
             if (itemDef.PlacesBlock is null) return;
 
             world.SetBlock(px, py, pz, itemDef.PlacesBlock.Value);
-            _inventory.ConsumeOne(_selectedSlot);
+            if (_mode != GameMode.Creative) _inventory.ConsumeOne(_selectedSlot);
         }
     }
 
@@ -368,6 +391,7 @@ internal class Player
     {
         _creativeMenu.Draw(screenWidth, screenHeight);
         _inventoryUi.Draw(screenWidth, screenHeight);
+        _craftingUi.Draw(screenWidth, screenHeight);
     }
     
     
@@ -429,4 +453,10 @@ internal class Player
             new Vector3(Position.X + Width / 2, Position.Y + Height, Position.Z + Width / 2)
         );
     }
+}
+
+internal enum GameMode
+{
+    Survival,
+    Creative
 }

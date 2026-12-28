@@ -146,8 +146,8 @@ internal class Game
             Raylib.DrawLine(screenWidth / 2, screenHeight / 2 - 5, screenWidth / 2, 
                 screenHeight / 2 + 5, Color.White);
                 
-            _player.DrawHotbar(screenWidth, screenHeight);
             _player.DrawUi(screenWidth, screenHeight);
+            _player.DrawHotbar(screenWidth, screenHeight);
 
             Raylib.DrawText(
                 string.Format(CultureInfo.InvariantCulture, _debugTemplate, Raylib.GetFPS(), _player.Position,

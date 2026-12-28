@@ -4,15 +4,16 @@ using Raylib_cs;
 using Serilog;
 using VoxelSharp.API.Core;
 using VoxelSharp.API.Items;
+using VoxelSharp.API.Recipes;
 using VoxelSharp.Core;
 using VoxelSharp.Graphics;
+using VoxelSharp.Helpers;
 using VoxelSharp.World;
 
 namespace VoxelSharp.Player;
 
 internal class InventoryUi(Inventory inventory)
 {
-    private readonly Inventory _inventory = inventory;
     private Inventory? _containerInventory;
     private ItemStack? _holding;
     private BlockPos? _containerPos;
@@ -34,7 +35,7 @@ internal class InventoryUi(Inventory inventory)
         // Если в курсоре что-то осталось — вернуть в инвентарь или бросить в мир
         if (_holding is not null)
         {
-            _inventory.TryAdd(_holding.Value, out var leftover);
+            inventory.TryAdd(_holding.Value, out var leftover);
             if (leftover is not null)
                 world.ItemEntities.Add(new ItemEntity()
                 {
@@ -158,7 +159,7 @@ internal class InventoryUi(Inventory inventory)
                                  && hovered.Value.Inventory == _containerInventory
                                  && hovered.Value.Index == i;
                 
-                DrawSlot(_containerInventory[i], x, y, isHovered);
+                UiHelpers.DrawSlot(_containerInventory[i], x, y, isHovered, slotSize);
             }
         }
         
@@ -166,7 +167,7 @@ internal class InventoryUi(Inventory inventory)
         int mainStartY = startY + containerHeight
                                 + (containerRows > 0 ? gapContainer : 0);
 
-        for (int i = 9; i < _inventory.Size; i++)
+        for (int i = 9; i < inventory.Size; i++)
         {
             int localIdx = i - 9;
             int row = localIdx / COLS;
@@ -175,10 +176,10 @@ internal class InventoryUi(Inventory inventory)
             int y = mainStartY + row * (slotSize + spacing);
 
             bool isHovered = hovered is not null
-                             && hovered.Value.Inventory == _inventory
+                             && hovered.Value.Inventory == inventory
                              && hovered.Value.Index == i;
             
-            DrawSlot(_inventory[i], x, y, isHovered);
+            UiHelpers.DrawSlot(inventory[i], x, y, isHovered, slotSize);
         }
         
         // Хотбар - снизу
@@ -190,10 +191,10 @@ internal class InventoryUi(Inventory inventory)
             int y = hotbarStartY;
 
             bool isHovered = hovered is not null
-                             && hovered.Value.Inventory == _inventory
+                             && hovered.Value.Inventory == inventory
                              && hovered.Value.Index == i;
             
-            DrawSlot(_inventory[i], x, y, isHovered);
+            UiHelpers.DrawSlot(inventory[i], x, y, isHovered, slotSize);
         }
         
         // Предмет в курсоре
@@ -214,26 +215,6 @@ internal class InventoryUi(Inventory inventory)
         }
     }
 
-    private void DrawSlot(ItemStack? stack, int x, int y, bool hovered)
-    {
-        Raylib.DrawRectangle(x, y, slotSize, slotSize, new Color(40, 40, 40, 255));
-
-        if (stack is not null && ItemRegistry.TryGetDefinition(stack.Value.ItemId, out var def))
-        {
-            var srcRect = TextureAtlas.GetPixelRectangle(def.Texture);
-            var dstRect = new Rectangle(x + 4, y + 4, slotSize - 8, slotSize - 8);
-            Raylib.DrawTexturePro(TextureAtlas.Texture, srcRect, dstRect,
-                Vector2.Zero, 0f, Color.White);
-            
-            if (stack.Value.Count > 1)
-                Raylib.DrawText(stack.Value.Count.ToString(),
-                    x + slotSize - 20, y + slotSize - 16, 12, Color.White);
-        }
-
-        Color border = hovered ? Color.White : new Color(80, 80, 80, 255);
-        int borderW = hovered ? 3 : 1;
-        Raylib.DrawRectangleLinesEx(new Rectangle(x, y, slotSize, slotSize), borderW, border);
-    }
     
     private SlotHit? GetSlotUnderCursor(int mx, int my)
     {
@@ -278,7 +259,7 @@ internal class InventoryUi(Inventory inventory)
             int inSlotY = relY % step;
             if (inSlotY >= slotSize) return null;
             
-            return new SlotHit(_inventory, 9 + row * COLS + col);
+            return new SlotHit(inventory, 9 + row * COLS + col);
         }
 
         relY -= mainHeight;
@@ -286,7 +267,7 @@ internal class InventoryUi(Inventory inventory)
         relY -= gapHotbar;
         
         // Хотбар
-        if (relY < slotSize) return new SlotHit(_inventory, col);
+        if (relY < slotSize) return new SlotHit(inventory, col);
 
         return null;
     }
