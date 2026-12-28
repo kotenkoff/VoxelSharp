@@ -3,75 +3,75 @@ using VoxelSharp.API.Items;
 
 namespace VoxelSharp.API.Recipes.Vanilla;
 
-// Только для 4-х угольных рецептов (в форме квадратов или прямоугольников)
-public class ShapedRecipe(ItemStack result, string[] pattern, Dictionary<char, Identifier> key) : IRecipe
+public class ShapedRecipe : IRecipe
 {
-    public ItemStack Result { get; } = result;
-    private readonly string[] _pattern = pattern;                   // ["RRR", " S ", " S "]
-    private readonly Dictionary<char, Identifier> _key = key;       // 'R' -> ruby, 'S' -> stick
+    private readonly ItemStack _result;
+    private readonly string[] _pattern;              // ["RRR", " S ", " S "]
+    private readonly Dictionary<char, Identifier> _key;
+    
+    public ShapedRecipe(ItemStack result, string[] pattern, Dictionary<char, Identifier> key)
+    {
+        _result = result;
+        _pattern = pattern;
+        _key = key;
+    }
     
     public RecipeMatch? TryCraft(CraftingGrid grid)
     {
-        (int x, int y) patternSize = (_pattern[0].Length, _pattern.Length);
-        (int x, int y) gridSize = (grid.Width, grid.Height);
-
-        if (patternSize.x > gridSize.x || patternSize.y > gridSize.y
-            || patternSize.x * patternSize.y > gridSize.x * gridSize.y) return null;
-
-        for (int i = 0; i < grid.Size; i++)
+        int patternH = _pattern.Length;
+        int patternW = _pattern[0].Length;
+        
+        // Сдвиг паттерна внутри сетки (для 2x2 в 3x3 — 4 сдвига)
+        for (int shiftY = 0; shiftY <= grid.Height - patternH; shiftY++)
+        for (int shiftX = 0; shiftX <= grid.Width - patternW; shiftX++)
         {
-            // Координаты i в сетке
-            int x = i % grid.Width;
-            int y = i / grid.Width;
-
-            int up = y - patternSize.y;         // Левый вверх паттерна. Высота относительно y
-            if (up < 0) continue;       // Если вверх ниже 0, то мы вне массива
-            
-            int width = x  + patternSize.x;     // Правый край паттерна. Ширина относительно x
-            if (width > gridSize.x) continue;   // Если край за шириной сетки, то мы вне массива
-            
-            int[] consumedCounts = new int[grid.Size];
-            
-            int patternSizeVolume =  patternSize.x * patternSize.y;
-            int row = 0;
-            for (int i2 = y * grid.Width + x, s = 0; i2 < patternSizeVolume; i2++, s++)
+            if (MatchesAt(grid, shiftX, shiftY)) 
             {
-                var stack = grid[i2];
-                var currentChar = _pattern[row][s];
-                
-                if (currentChar == ' ')
+                var consumed = new List<int>();
+                for (int py = 0; py < patternH; py++)
+                for (int px = 0; px < patternW; px++)
                 {
-                    if (stack is not null) return null;
-                    goto end;
+                    if (_pattern[py][px] != ' ')
+                        consumed.Add((shiftY + py) * grid.Width + (shiftX + px));
                 }
-
-                if (stack is not null)
-                {
-                    var gridItem = stack.Value.ItemId;
-                    if (_key.TryGetValue(currentChar, out var patternItem))
-                    {
-                        if (!(patternItem == gridItem)) return null;
-                        consumedCounts[i2] = 1;
-                    }
-                    else return null;
-                }
-                else return null;
-                
-                end:
-                if (s >= patternSize.x)
-                {
-                    row++;
-                    s = -1;
-                }
+                return new RecipeMatch(_result, consumed.ToArray());
             }
-
-            return new RecipeMatch()
-            {
-                Result = Result,
-                ConsumedCounts = consumedCounts
-            };
         }
-
         return null;
+    }
+    
+    private bool MatchesAt(CraftingGrid grid, int shiftX, int shiftY)
+    {
+        int patternH = _pattern.Length;
+        int patternW = _pattern[0].Length;
+        
+        for (int y = 0; y < grid.Height; y++)
+        for (int x = 0; x < grid.Width; x++)
+        {
+            var stack = grid[x, y];
+            
+            // Внутри паттерна?
+            bool inPattern = x >= shiftX && x < shiftX + patternW 
+                                         && y >= shiftY && y < shiftY + patternH;
+            
+            if (!inPattern)
+            {
+                if (stack is not null) return false;   // вне паттерна должно быть пусто
+                continue;
+            }
+            
+            char c = _pattern[y - shiftY][x - shiftX];
+            if (c == ' ')
+            {
+                if (stack is not null) return false;   // пробел = пусто
+            }
+            else
+            {
+                if (stack is null) return false;
+                if (!_key.TryGetValue(c, out var required)) return false;
+                if (stack.Value.ItemId != required) return false;
+            }
+        }
+        return true;
     }
 }

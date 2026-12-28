@@ -4,6 +4,8 @@ using VoxelSharp.API.Core;
 using VoxelSharp.API.Data;
 using VoxelSharp.API.Helpers;
 using VoxelSharp.API.Items;
+using VoxelSharp.API.Recipes;
+using VoxelSharp.API.Recipes.Vanilla;
 using VoxelSharp.API.Tools;
 
 namespace VoxelSharp.World.VanillaWorld;
@@ -63,6 +65,15 @@ public static class VanillaGame
                MaxStack = 1,
                ToolType = VanillaTools.ToolAxe
            });
+
+           #endregion
+
+           #region Recipes
+
+           RecipeRegistry.Register(new ShapedRecipe(
+               key: new Dictionary<char, Identifier> { ['S'] = VanillaBlocks.BlockTest2 },
+               pattern: ["SSS"],
+               result: new ItemStack(VanillaBlocks.BlockDirty, 1)));
 
            #endregion
         }

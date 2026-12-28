@@ -4,6 +4,12 @@ namespace VoxelSharp.API.Recipes;
 
 public class RecipeMatch
 {
-    public required ItemStack Result { get; init; }
-    public required int[] ConsumedCounts { get; init; }
+    public ItemStack Result { get; }
+    public int[] ConsumedIndices { get; }
+    
+    public RecipeMatch(ItemStack result, int[] consumedIndices)
+    {
+        Result = result;
+        ConsumedIndices = consumedIndices;
+    }
 }

@@ -35,4 +35,12 @@ public class CraftingGrid(int width, int height)
                 : null;
         }
     }
+    
+    public int[] GetFilledIndices()
+    {
+        var list = new List<int>();
+        for (int i = 0; i < _slots.Length; i++)
+            if (_slots[i] is not null) list.Add(i);
+        return list.ToArray();
+    }
 }

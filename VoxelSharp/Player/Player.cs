@@ -102,6 +102,7 @@ internal class Player
         _creativeMenu.UpdateInput((int)input.MousePosition.X, (int)input.MousePosition.Y,
             ref _selectedSlot, _inventory);
         _inventoryUi.UpdateInput(input, world, Position);
+        _craftingUi.UpdateInput(input, world, Position);
         
         IsGrounded = false;
 

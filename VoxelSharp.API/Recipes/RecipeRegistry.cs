@@ -14,8 +14,7 @@ public static class RecipeRegistry
         foreach (var recipe in Recipes)
         {
             var match = recipe.TryCraft(grid);
-            if (match is not null)
-                return match;
+            if (match is not null) return match;
         }
         return null;
     }
