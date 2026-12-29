@@ -4,9 +4,9 @@ namespace VoxelSharp.API.Core;
 
 public readonly record struct Identifier(string Namespace, string Path)
 {
-    private static ConcurrentDictionary<string, Identifier> _identifiers = new();
+    private static readonly ConcurrentDictionary<string, Identifier> Identifiers = new();
     
-    /// <summary>Является ли ресурс ванильным?</summary>
+    /// <summary>Является ли идентификатор ванильным?</summary>
     public bool IsVanilla => Namespace == "vanilla";
 
     public override string ToString() => $"{Namespace}:{Path}";
@@ -14,7 +14,7 @@ public readonly record struct Identifier(string Namespace, string Path)
     public static Identifier Parse(string input, string defaultNamespace)
     {
         string cacheKey = input.Contains(':') ? input : $"{defaultNamespace}:{input}";
-        if (_identifiers.TryGetValue(cacheKey, out var value)) return value;
+        if (Identifiers.TryGetValue(cacheKey, out var value)) return value;
 
         if (string.IsNullOrEmpty(input))
             throw new IdentifierException("[RESOURCE LOCATION]: Пустой ResourceLocation");
@@ -68,12 +68,12 @@ public readonly record struct Identifier(string Namespace, string Path)
             throw new IdentifierException($"[RESOURCE LOCATION]: path не должен содержать \"..\": {newPath}");
         
         var loc = new Identifier(newNamespace, newPath);
-        _identifiers.TryAdd($"{newNamespace}:{newPath}", loc);
+        Identifiers.TryAdd($"{newNamespace}:{newPath}", loc);
         return new Identifier(newNamespace, newPath);
     }
     public static Identifier Parse(string input)
     {
-        if (_identifiers.TryGetValue(input, out var value)) return value;
+        if (Identifiers.TryGetValue(input, out var value)) return value;
         
         if (string.IsNullOrEmpty(input))
             throw new IdentifierException("[RESOURCE LOCATION]: Пустой ResourceLocation");
@@ -124,7 +124,7 @@ public readonly record struct Identifier(string Namespace, string Path)
         
         
         var loc = new Identifier(newNamespace, newPath);
-        _identifiers.TryAdd($"{newNamespace}:{newPath}", loc);
+        Identifiers.TryAdd($"{newNamespace}:{newPath}", loc);
         return new Identifier(newNamespace, newPath);
     }
 }

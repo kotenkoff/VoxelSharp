@@ -31,15 +31,15 @@ public class BlockDefinition(Identifier name, TexturesIds ids)
 
 ### Поля класса
 - `Name` — Идентификатор блока (имя). К примеру `"vanilla:stone"`.
-- `TextureIds` — Имена текстур для сторон блока (см. [TextureIds](#textureids)).
-- `OnBroken` — Класс, реализующий интерфейс `IBlockOnBroken` (см. [IBlockOnBroken]).
-- `OnPlaced` - Класс, реализующий интерфейс `IBlockOnPlaced` (см. [IBlockOnPlace]).
-- `IBlockOnInteract` — Класс, реализующий интерфейс `IBlockOnInteract` (см. [IBlockOnInteract]).
-- `DataId` — Идентификатор данных блока из `DataRegistry` (см. [DataRegistry]).
-- `Container` — Класс, реализующий интерфейс `IBlockContainer` (см. [IBlockContainer]).
+- `TexturesIds` — Экземпляр класса [TextureIds](#texturesids).
+- `OnBroken` — Класс, реализующий интерфейс [IBlockOnBroken].
+- `OnPlaced` - Класс, реализующий интерфейс [IBlockOnPlaced].
+- `OnInteract` — Класс, реализующий интерфейс [IBlockOnInteract].
+- `DataId` — Идентификатор данных блока из [DataRegistry].
+- `Container` — Класс, реализующий интерфейс [IBlockContainer].
 - `DropsItem` — Идентификатор предмета, который падает при ломании блока (если его сломали инструментом с подходящей скоростью добычи).
 - `Hardness` — Твердость блока (влияет на скорость добычи).
-- `PreferredTool` — Идентификатор предпочтительного типа инструмента (см. [ItemDefinition]). Если блок добывается не подходящим инструментом, то скорость добычи падает до 70%.
+- `PreferredToolType` — Идентификатор предпочтительного типа инструмента (см. [ItemDefinition]). Если блок добывается не подходящим инструментом, то скорость добычи падает до 30%.
 - `MinMiningSpeed` — Минимальная скорость добычи инструмента, чтобы блок дропнул предмет при добыче (см. [ItemDefinition]). Если меньше, то ничего не дропнется.
 
 > [!Note]
@@ -54,10 +54,10 @@ BlockRegistry.Register(new BlockDefinition(Identifier.Parse("vanilla:stone"),
     PreferredToolType = VanillaTools.ToolPickaxe     // Предподчительнее будет добывать какой-нибудь киркой
 });
 ```
-Смотрите также [TextureIds](#textureids) и [Правила Identifier](general-info.md#правила-identifier).
+Смотрите также [TextureIds](#texturesids) и [Правила Identifier](general-info.md#правила-identifier).
 
 
-## TextureIds
+## TexturesIds
 Класс, который хранит идентификаторы текстур для сторон блока (также см. [Правила Identifier](general-info.md#правила-identifier)).
 
 ### Сигнатура
@@ -70,6 +70,9 @@ public sealed record TexturesIds(Identifier Top, Identifier Bottom, Identifier S
     => new(top, bottom, side);
 }
 ```
+
+`Uniform` возвращает новый `TexturesIds` с одининаковой текстурой на всех сторонах.
+`Sides` возвращает новый `TexturesIds` со своей текстурой для каждой стороны.
 
 ### Поля класса
 - `Top` — Идентификатор текстуры верхней грани.
