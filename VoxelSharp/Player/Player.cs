@@ -217,7 +217,7 @@ internal class Player
                     }
 
                     float effectiveSpeed = toolSpeed;
-                    if (blockDef!.PreferredTool is not null && toolType != blockDef.PreferredTool)
+                    if (blockDef!.PreferredToolType is not null && toolType != blockDef.PreferredToolType)
                         effectiveSpeed *= 0.3f;     // Не подходящий инструмент - штраф 70%
 
                     _breakTime = blockDef.Hardness / effectiveSpeed;

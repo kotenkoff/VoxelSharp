@@ -8,12 +8,14 @@ So far, the game only contains:
 - Simple Creative Menu
 - Hotbar
 - Modding API
+- Simple Inventory UI
+- Crafting UI
+- Tools
 
 But the game lacks:
 - Sounds
-- Inventory UI
-- Craft
 - Mobs, Health
+- Main Menu
 
 ## First Mod
 
@@ -69,12 +71,16 @@ public class MyMod : IMod
 - ItemRegistry, ItemDefinition
 - Inventory, Identifier
 - DataRegistry
+- RecipeRegistry, IRecipe
 
 
 These are the current limitations. The API is under active development — if you need something, open an issue.
 
 ## Examples
 You can see other examples here: https://github.com/kotenkoff/VoxelSharp/tree/main/samples/.
+
+## API Documentation
+[Русская версия](https://github.com/kotenkoff/VoxelSharp/tree/main/docs/ru/main.md) | [English version](https://github.com/kotenkoff/VoxelSharp/tree/main/docs/en/main.md)
 
 ## Where to get VoxelSharp
 Clone the repo: `git clone https://github.com/kotenkoff/VoxelSharp.git`.
@@ -84,4 +90,3 @@ Run: `dotnet run --project VoxelSharp` (or the executable in VoxelSharp/bin/Debu
 
 ## Potential issues
 - The block appears in the menu, but it's pink — this means the texture wasn’t found; check the `assets/textures/` path.
-- `InvalidCastException` crash → you copied `VoxelSharp.API.dll` into `Mods/MyMod/` — remove it (see step 2).

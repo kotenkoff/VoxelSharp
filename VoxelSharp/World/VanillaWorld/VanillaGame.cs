@@ -28,7 +28,7 @@ public static class VanillaGame
             {
                 DropsItem = VanillaBlocks.BlockWood,
                 Hardness = 1.5f,
-                PreferredTool = VanillaTools.ToolAxe
+                PreferredToolType = VanillaTools.ToolAxe
             }, "vanilla:textures/wood.png");
             
            BlockRegistry.Register(new BlockDefinition(VanillaBlocks.BlockChest,
@@ -57,6 +57,8 @@ public static class VanillaGame
            });
            DataRegistry.Register(Identifier.Parse("vanilla:furnace_data"), () => new VanillaFurnaceData());
 
+           
+           
            #region Tools
 
            ItemRegistry.Register(new ItemDefinition(Identifier.Parse("vanilla:wooden_axe"),

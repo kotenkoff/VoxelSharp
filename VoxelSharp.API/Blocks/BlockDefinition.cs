@@ -7,7 +7,7 @@ public class BlockDefinition(Identifier name, TexturesIds ids)
     public Identifier Name { get; } = name;
     public TexturesIds TexturesIds { get; } = ids;
     
-    public string CreativeTab { get; init; } = "vanilla:blocks";
+    //public string CreativeTab { get; init; } = "vanilla:blocks";
     
     
     public IBlockOnBroken? OnBroken { get; init; }
@@ -23,7 +23,7 @@ public class BlockDefinition(Identifier name, TexturesIds ids)
 
 
     public float Hardness { get; init; } = 1f;          // сколько секунд ломать рукой
-    public Identifier? PreferredTool { get; init; }     // быстрее с этим ToolType
+    public Identifier? PreferredToolType { get; init; }     // быстрее с этим ToolType
     public float MinMiningSpeed { get; init; } = 0f;    //  нужно >= speed для дропа
 }
 
