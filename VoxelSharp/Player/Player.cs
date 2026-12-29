@@ -264,30 +264,43 @@ internal class Player
 
             var itemDef = ItemRegistry.GetDefinition(stack.Value.ItemId);
 
-            if (itemDef.ToolType is not null && _currentHit.IsHit)
+            if (itemDef.ToolType is not null && _currentHit.IsHit && itemDef.OnUseOnBlock is not null)
             {
-                if (itemDef.OnUseOnBlock?.OnUseOnBlock(new ItemUseArgs()
-                    {
-                        World = world,
-                        ItemId = stack.Value.ItemId,
-                        IsSneaking = input.LeftControl,
-                        Stack = stack.Value,
-                        TargetBlock = _currentHit.ToBlockPos(),
-                        TargetNormal = _currentHit.NormalToVec3()
-                    }) != ItemUseResult.Pass)
+                var args = new ItemUseArgs()
+                {
+                    World = world,
+                    ItemId = stack.Value.ItemId,
+                    IsSneaking = input.LeftControl,
+                    Stack = stack.Value,
+                    TargetBlock = _currentHit.ToBlockPos(),
+                    TargetNormal = _currentHit.NormalToVec3()
+                };
+
+                var result = itemDef.OnUseOnBlock.OnUseOnBlock(args);
+
+                if (result != ItemUseResult.Pass && args.ConsumeItem && _mode == GameMode.Survival)
+                {
+                    _inventory.ConsumeOne(_selectedSlot);
                     return;
+                }
             }
             
-            if (itemDef.ToolType is not null && !_currentHit.IsHit)
+            if (itemDef.ToolType is not null && !_currentHit.IsHit && itemDef.OnUse is not null)
             {
-                if (itemDef.OnUse?.OnUse(new ItemUseArgs()
-                    {
-                        World = world,
-                        ItemId = stack.Value.ItemId,
-                        IsSneaking = input.LeftControl,
-                        Stack = stack.Value
-                    }) != ItemUseResult.Pass)
+                var args = new ItemUseArgs()
+                {
+                    World = world,
+                    ItemId = stack.Value.ItemId,
+                    IsSneaking = input.LeftControl,
+                    Stack = stack.Value
+                };
+                var result = itemDef.OnUse.OnUse(args);
+
+                if (result != ItemUseResult.Pass && args.ConsumeItem && _mode == GameMode.Survival)
+                {
+                    _inventory.ConsumeOne(_selectedSlot);
                     return;
+                }
             }
             
             int px = _currentHit.X + _currentHit.NormalX;

@@ -2,7 +2,7 @@ namespace VoxelSharp.API.Items;
 
 public enum ItemUseResult
 {
-    /// <summary>The item did not process the use action; nothing happens.</summary>
+    /// <summary>The item did not process the use action; a block is placed.</summary>
     Pass,
     /// <summary>The item has been used, the action is complete (no need to place a block).</summary>
     Success,

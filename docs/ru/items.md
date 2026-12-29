@@ -29,10 +29,10 @@ public class ItemDefinition(Identifier name, Identifier texture)
 ```
 
 ### Поля класса
-- `Name` — Иденфикатор предмета. К примеру `"vanilla:wooden_sword"`.
-- `Texture` — Иденфикатор текстуры предмета.
+- `Name` — Идентификатор предмета. К примеру `"vanilla:wooden_sword"`.
+- `Texture` — Идентификатор текстуры предмета.
 - `MaxStack` — Максимальное количество предметов в стаке. По умолчанию 64.
-- `PlacesBlock` — Иденфикатор блока, который будет ставиться при использовании предмета.
+- `PlacesBlock` — Идентификатор блока, который будет ставиться при использовании предмета.
 - `IsHidden` — Прятать ли этот предмет в меню креатива? По умолчанию `false`.
 - `ToolType` — Тип инструмента (можно выбрать ванильные типы из [VanillaToolsType] из пространства имен `VoxelSharp.API.Tools`).
 - `MiningSpeed` — Скорость добычи предметом. По умолчанию 1 (как рука).
@@ -43,3 +43,104 @@ public class ItemDefinition(Identifier name, Identifier texture)
 > Все поля, которые помечены `?`, являются не обязательными и если они не заполнены, то не будут использоваться игрой.
 
 
+## IItemOnUse
+
+Интерфейс для [ItemDefinition](#itemdefinition), который вызывается при использовании игроком предмета (пока что в игре это ПКМ). Если поле `OnUseBlock` не заполнено, то `OnUse` вызывается, а если заполнено, то `OnUse` вызывается только если `OnUseBlock` не вызвался (это может произойти если игрок смотрит в небо или он не достает до блока).
+
+### Сигнатура
+```csharp
+public interface IItemOnUse
+{
+    ItemUseResult OnUse(ItemUseArgs args);
+}
+```
+
+### Параметры OnUse
+- `args` — [Аргументы использования](#itemuseargs)
+
+### Возвращаем значение
+Возвращает [ItemUseResult](#itemuseresult).
+
+
+## IItemOnUseBlock
+
+Интерфейс для [ItemDefinition](#itemdefinition), который вызывается при использовании игроком предмета по блоку. Вызывается перед [IItemOnUse](#iitemonuse).
+
+### Сигнатура
+```csharp
+public interface IItemOnUseOnBlock
+{
+    ItemUseResult OnUseOnBlock(ItemUseArgs args);
+}
+```
+
+### Параметры OnUseOnBlock
+- `args` — [Аргументы использования](#itemuseargs)
+
+### Возвращаемое значение
+Возвращает [ItemUseResult](#itemuseresult).
+
+
+## ItemUseResult
+
+Перечисление результата использования.
+
+### Сигнатура
+```csharp
+public enum ItemUseResult
+{
+    Pass,
+    Success,
+    Fail
+}
+```
+
+### Значения
+- `Pass` — Предмет ничего не сделал. Блок ставится.
+- `Success` — Предмет успешно совершил действие. Ничего не происходит (блок не ставится).
+- `Fail` — Попытка использования провалилась, ничего дальше не происходит (блок не ставиться).
+
+
+## ItemUseArgs
+
+Класс аргументов использования предмета. 
+
+### Сигнатура
+```csharp
+public class ItemUseArgs
+{
+    public required IWorldAccess World { get; init; }
+    public BlockPos? TargetBlock { get; init; }
+    public Vector3? TargetNormal { get; init; }
+    public Identifier ItemId { get; init; }
+    public ItemStack Stack { get; init; }
+    public bool IsSneaking { get; init; }
+    
+    public bool ConsumeItem { get; set; }
+}
+```
+
+### Поля класса
+- `World` — Доступ к миру (см. [IWorldAccess])
+- `TargetBlock` — Целевой блок. (`null` для [IItemOnUse](#iitemonuse) предмета).
+- `TargetNormal` — Нормаль цели (`null` для [IItemOnUse](#iitemonuse) предмета).
+- `ItemId` — Идентификатор предмета, который использовали
+- `ItemStack` — [Стак предмета](#itemstack), который использовали
+- `IsSneaking` — В присяде ли игрок?
+- `ConsumeItem` — Уменьшить ли число предметов в стаке на 1?
+
+
+## ItemStack
+
+Структура для хранения стака предметов.
+
+## Сигнатура
+```csharp
+public readonly record struct ItemStack(Identifier ItemId, int Count)
+{
+    public bool IsEmpty => Count <= 0;
+}
+```
+
+### Поля класса
+- `ItemId` — 
