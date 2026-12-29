@@ -35,14 +35,14 @@ public class BlockDefinition(Identifier name, TexturesIds ids)
 - `Name` — Идентификатор блока (имя). К примеру `"vanilla:stone"`.
 - `TexturesIds` — Экземпляр класса [TextureIds](#texturesids).
 - `OnBroken` — Класс, реализующий интерфейс [IBlockOnBroken](#iblockonbroken).
-- `OnPlaced` - Класс, реализующий интерфейс [IBlockOnPlaced].
-- `OnInteract` — Класс, реализующий интерфейс [IBlockOnInteract].
-- `DataId` — Идентификатор данных блока из [DataRegistry].
-- `Container` — Класс, реализующий интерфейс [IBlockContainer].
+- `OnPlaced` - Класс, реализующий интерфейс [IBlockOnPlaced](#iblockonplaced).
+- `OnInteract` — Класс, реализующий интерфейс [IBlockOnInteract](#iblockoninteract).
+- `DataId` — Идентификатор данных блока из [DataRegistry](block-data.md#dataregistry).
+- `Container` — Класс, реализующий интерфейс [IBlockContainer](block-data.md#iblockcontainer).
 - `DropsItem` — Идентификатор предмета, который падает при ломании блока (если его сломали инструментом с подходящей скоростью добычи).
 - `Hardness` — Твердость блока (влияет на скорость добычи).
-- `PreferredToolType` — Идентификатор предпочтительного типа инструмента (см. [ItemDefinition]). Если блок добывается не подходящим инструментом, то скорость добычи падает до 30%.
-- `MinMiningSpeed` — Минимальная скорость добычи инструмента, чтобы блок дропнул предмет при добыче (см. [ItemDefinition]). Если меньше, то ничего не дропнется.
+- `PreferredToolType` — Идентификатор предпочтительного типа инструмента (см. [ItemDefinition](items.md#itemdefinition)). Если блок добывается не подходящим инструментом, то скорость добычи падает до 30%.
+- `MinMiningSpeed` — Минимальная скорость добычи инструмента, чтобы блок дропнул предмет при добыче (см. [ItemDefinition](items.md#itemdefinition)). Если меньше, то ничего не дропнется.
 
 > [!Note]
 > Все поля, которые помечены `?`, являются не обязательными и если они не заполнены, то не будут использоваться игрой. 

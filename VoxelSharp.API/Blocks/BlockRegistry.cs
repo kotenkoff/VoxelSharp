@@ -1,4 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
 using VoxelSharp.API.Core;
 
 namespace VoxelSharp.API.Blocks;

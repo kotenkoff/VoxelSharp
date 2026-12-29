@@ -2,7 +2,7 @@ using VoxelSharp.API.Core;
 using VoxelSharp.API.Items;
 using VoxelSharp.API.World;
 
-namespace VoxelSharp.API.Blocks;
+namespace VoxelSharp.API.Data;
 
 public interface IBlockContainer
 {
