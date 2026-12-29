@@ -14,6 +14,8 @@ internal class CraftingUi(Inventory playerInventory, CraftingGrid playerGrid)
 {
     private CraftingGrid? _otherGrid;
     private ItemStack? _holding;
+
+    private RecipeMatch? _currentMatch;
     
     public bool IsOpen { get; private set; }
 
@@ -166,17 +168,19 @@ internal class CraftingUi(Inventory playerInventory, CraftingGrid playerGrid)
             grid[index] = _holding;
             _holding = current;
         }
+        
+        _currentMatch = RecipeRegistry.FindMatch(grid);
     }
     
     private void HandleResultClick(CraftingGrid activeGrid)
     {
         if (_holding is not null) return;   // нельзя класть в слот результата
         
-        var match = RecipeRegistry.FindMatch(activeGrid);
-        if (match is null) return;
+        _currentMatch = RecipeRegistry.FindMatch(activeGrid);
+        if (_currentMatch is null) return;
         
-        _holding = match.Result;
-        activeGrid.ConsumeSlots(match.ConsumedIndices);
+        _holding = _currentMatch.Result;
+        activeGrid.ConsumeSlots(_currentMatch.ConsumedIndices);
     }
 
     // ─── РИСОВКА ───
@@ -222,9 +226,8 @@ internal class CraftingUi(Inventory playerInventory, CraftingGrid playerGrid)
         }
         
         // Зона 1b: слот результата
-        var match = RecipeRegistry.FindMatch(activeGrid);
         bool resultHovered = hovered is not null && hovered.Value.Zone == SlotZone.CraftResult;
-        UiHelpers.DrawSlot(match?.Result, resultSlotX, resultSlotY, resultHovered, slotSize);
+        UiHelpers.DrawSlot(_currentMatch?.Result, resultSlotX, resultSlotY, resultHovered, slotSize);
         
         // Зона 2: основной инвентарь
         int mainStartY = startY + craftHeight + gapCraft;

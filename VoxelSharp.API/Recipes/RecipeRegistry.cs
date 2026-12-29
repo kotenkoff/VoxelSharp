@@ -1,13 +1,23 @@
+using VoxelSharp.API.Core;
+using VoxelSharp.API.Items;
+
 namespace VoxelSharp.API.Recipes;
 
 public static class RecipeRegistry
 {
     private static readonly HashSet<IRecipe> Recipes = [];
+    private static readonly HashSet<ISmeltingRecipe> SmeltingRecipes = [];
     
     public static void Register(IRecipe recipe)
     {
         Recipes.Add(recipe);
     }
+
+    public static void Register(ISmeltingRecipe smeltingRecipe)
+    {
+        SmeltingRecipes.Add(smeltingRecipe);
+    }
+    
 
     public static RecipeMatch? FindMatch(CraftingGrid grid)
     {
@@ -19,8 +29,16 @@ public static class RecipeRegistry
         return null;
     }
 
-    public static IEnumerable<IRecipe> GetAll()
+    public static bool TryGetSmelting(Identifier input, out ItemStack? result, out float? time)
     {
-        throw new NotImplementedException();
+        foreach (var recipe in SmeltingRecipes)
+            if (recipe.TrySmelt(input, out result, out time)) return true;
+        
+        time = null;
+        result = null;
+        return false;
     }
+    
+    public static IEnumerable<IRecipe> GetAllRecipes() => Recipes;
+    public static IEnumerable<ISmeltingRecipe> GetAllSmelting() => SmeltingRecipes;
 }

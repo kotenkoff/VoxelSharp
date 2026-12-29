@@ -1,6 +1,7 @@
 # Предметы
 
-Всё ниже перечисленное находится в пространстве имен `VoxelSharp.API.Items`.
+> [!NOTE]
+> Всё ниже перечисленное находится в пространстве имен `VoxelSharp.API.Items`.
 
 ## ItemDefinition
 
@@ -143,4 +144,72 @@ public readonly record struct ItemStack(Identifier ItemId, int Count)
 ```
 
 ### Поля класса
-- `ItemId` — 
+- `ItemId` — Идентификатор предмета, из которого состоит стак.
+- `Count` — Количество предметов в стаке.
+- `IsEmpty` — Пуст ли стак?
+
+
+## ItemRegistry
+
+Регистр всех предметов в игре.
+
+### Сигнатура
+```csharp
+public static class ItemRegistry
+{
+    public static void Register(ItemDefinition definition);
+
+    public static ItemDefinition GetDefinition(Identifier id);
+    public static bool TryGetDefinition(Identifier identifier, out ItemDefinition definition);
+    
+    
+    public static bool IsRegistered(Identifier id);
+    
+    public static IEnumerable<ItemDefinition> GetAll();
+    
+    public static void RegisterSimple(Identifier name, Identifier texture, int stack = 64);
+    public static void RegisterSimple(string name, string texture, int stack = 64);
+    public static void RegisterSingle(Identifier name, Identifier texture);
+}
+```
+
+### Методы класса
+- `Register` — Регистрирует предмет. Бросает `ItemRegistryException` если такой предмет уже зарегистрирован.
+- `GetDefinition` — Возвращает [ItemDefinition](#itemdefinition) по указанному идентификатору. Бросает `ItemRegistryException`, если указанный предмет не зарегистрирован.
+- `TryGetDefinition` — Возвращает `true`, если указанный предмет зарегистрирован и кладет результат в `out` переменную `definition`, а `false`, если указанный предмет не зарегистрирован.
+- `IsRegistered` — Возвращает `true`, если указанный предмет зарегистрирован, а `false`, если не зарегистрирован.
+- `GetAll` — Возвращает `IEnumerable<ItemDefinition>` всех зарегистрированных предметов.
+- `RegisterSimpe` — Сам создает новое [ItemDefinition](#itemdefinition) с указанным идентификатором, текстурой и максимальным размером стака и регистрирует.
+- `RegisterSingle` — Сам создает новое [ItemDefinition](#itemdefinition) с указанным идентификатором, текстурой и 1-м максимальным количеством предметов в стаке и регистрирует.
+
+
+## Inventory
+
+Класс, представляющий собой инвентарь.
+
+### Сигнатура
+```csharp
+public class Inventory(int size)
+{
+    public int Size { get; }
+    
+    public void TryAdd(ItemStack stack, out ItemStack? leftover);
+
+    public void SetSlot(int slot, ItemStack? stack);
+
+    public void ConsumeOne(int slot);
+    public void AddOne(int slot, Identifier? itemId = null);
+    
+    public IEnumerable<(int index, ItemStack stack)> GetFilledSlots();
+}
+```
+
+### Поля класса
+- `Size` — Размер инвентаря.
+
+### Методы класса
+- `TryAdd` — Попытается добавить в первый подходящий слот в инвентаре указанный стак предметов (в слот с таким же предметом или в пустой). Если в инвентаре не хватит места, то оставшиеся предметы будет переложены в `out` параметр `leftover`.
+- `SetSlot` — Кладет в указанный слот стак предметов. Если в слоте не хватит места, то в консоль об этом выведется сообщение (не краш).
+- `ConsumeOne` — Уменьшает количество предметов в стаке в указанном слоте на 1.
+- `AddOne` — Увеличивает количество предметов в стаке в указанном слоте на 1. Если слот пуст и `itemId` не `null`, то в слоте появится новый стак с таким предметом.
+- `GetFilledSlots` — Возвращает индекс и стак предметов из не пустых слотов инвентаря.

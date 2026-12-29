@@ -1,6 +1,7 @@
 # Блоки
 
-Всё ниже перечисленное находится в пространстве имен `VoxelSharp.API.Blocks`
+> [!NOTE]
+> Всё ниже перечисленное находится в пространстве имен `VoxelSharp.API.Blocks`
 
 ## BlockDefinition
 Класс определения блока. В нем хранится информация о блоке, которая создается при регистрации блока.
@@ -150,9 +151,9 @@ public static class BlockRegistry
 
 ### Методы класса
 - `Register` — Регистрирует [BlockDefinition](#blockdefinition) в игре. Бросает `BlockRegistryException` если такой блок уже зарегистрирован.
-- `RegisterSimple` — Сама создает [BlockDefinition](#blockdefinition) с указанным индефикатором и текстурой и регистрирует.
-- `GetDefinition` — Возвращает [BlockDefinition](#blockdefinition) зарегистрированного блока с указанным индефикатором. Бросает `BlockRegistryException` если указанный не зарегистрован.
-- `TryGetBlockDefinition` — Возвращает `true`, если указанный блок зарегистрирован и кладет результат в `out` параеметр `blockDef`, а `false`, если не зарегистрирован.
+- `RegisterSimple` — Сама создает [BlockDefinition](#blockdefinition) с указанным идентификатором и текстурой и регистрирует.
+- `GetDefinition` — Возвращает [BlockDefinition](#blockdefinition) зарегистрированного блока с указанным идентификатором. Бросает `BlockRegistryException` если указанный не зарегистрирован.
+- `TryGetBlockDefinition` — Возвращает `true`, если указанный блок зарегистрирован и кладет результат в `out` параметр `blockDef`, а `false`, если не зарегистрирован.
 - `IsRegistered` — Возвращает `true`, если указанный блок зарегистрирован, а `false`, если не зарегистрирован.
 - `GetAll` — Возвращает `IEnumarable<BlockDefinition>` всех зарегистрированных в регистре блоков.
 

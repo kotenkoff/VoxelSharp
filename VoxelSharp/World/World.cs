@@ -143,7 +143,8 @@ internal class World : IWorldAccess
         return def;
     }
 
-    public void SetBlock(BlockPos pos, Identifier block, bool allowDrop = false) => SetBlock(pos.X, pos.Y, pos.Z, block, allowDrop);
+    public void SetBlock(BlockPos pos, Identifier block, bool allowDrop) => SetBlock(pos.X, pos.Y, pos.Z, block, allowDrop);
+    public void SetBlock(BlockPos pos, Identifier block) => SetBlock(pos, block, false);
 
     public bool TryGetBlockData<T>(BlockPos pos, out T data) where T : class, IBlockData
     {
