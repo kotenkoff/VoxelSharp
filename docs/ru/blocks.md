@@ -32,7 +32,7 @@ public class BlockDefinition(Identifier name, TexturesIds ids)
 ### Поля класса
 - `Name` — Идентификатор блока (имя). К примеру `"vanilla:stone"`.
 - `TexturesIds` — Экземпляр класса [TextureIds](#texturesids).
-- `OnBroken` — Класс, реализующий интерфейс [IBlockOnBroken].
+- `OnBroken` — Класс, реализующий интерфейс [IBlockOnBroken](#iblockonbroken).
 - `OnPlaced` - Класс, реализующий интерфейс [IBlockOnPlaced].
 - `OnInteract` — Класс, реализующий интерфейс [IBlockOnInteract].
 - `DataId` — Идентификатор данных блока из [DataRegistry].
@@ -67,14 +67,92 @@ public sealed record TexturesIds(Identifier Top, Identifier Bottom, Identifier S
     public static TexturesIds Uniform(Identifier all) => new(all, all, all);
     
     public static TexturesIds Sides(Identifier top, Identifier bottom, Identifier side)
-    => new(top, bottom, side);
+        => new(top, bottom, side);
 }
 ```
 
-`Uniform` возвращает новый `TexturesIds` с одининаковой текстурой на всех сторонах.
-`Sides` возвращает новый `TexturesIds` со своей текстурой для каждой стороны.
+### Методы класса
+
+- `Uniform` возвращает новый `TexturesIds` с одининаковой текстурой на всех сторонах.
+- `Sides` возвращает новый `TexturesIds` со своей текстурой для каждой стороны.
 
 ### Поля класса
 - `Top` — Идентификатор текстуры верхней грани.
 - `Bottom` — Идентификатор текстуры нижней грани.
 - `Side` — Идентификатор текстуры боковых граней.
+
+
+## IBlockOnBroken
+Интерфейс для [BlockDefinition](#blockdefinition), который вызывается когда блок сломан.
+
+### Сигнатура
+```csharp
+public interface IBlockOnBroken
+{
+    public void OnBroken(BlockPos pos);
+}
+```
+
+### Параметры OnBroken
+- `pos` — позиция блока в мире (мировые координаты)
+
+
+## IBlockOnPlaced
+Интерфейс для [BlockDefinition](#blockdefinition), который вызывается когда блок поставлен.
+
+### Сигнатура
+```csharp
+public interface IBlockOnPlaced
+{
+    public void OnPlaced(BlockPos pos);
+}
+```
+
+### Параметры OnPlaced
+- `pos` — позиция блока в мире (мировые координаты)
+
+## IBlockOnInteract
+Интерфейс для [BlockDefinition](#blockdefinition), который вызывается когда с блоком провзаимодействовал игрок (пока только нажал ПКМ по блоку).
+
+### Сигнатура
+```csharp
+public interface IBlockOnInteract
+{
+    void OnInteract(IWorldAccess world, BlockPos pos);
+}
+```
+
+### Параметры OnInteract
+- `world` — доступ к миру (см. [IWorldAccess])
+- `pos` — позиция блока в мире (мировые координаты)
+
+
+## BlockRegistry
+Регистр всех блоков в игре.
+
+### Сигнатура
+```csharp
+public static class BlockRegistry
+{
+    public static void Register(BlockDefinition blockDef);
+    public static void RegisterSimple(Identifier name, Identifier allTexture);
+
+    public static BlockDefinition GetDefinition(Identifier rl);
+    public static bool TryGetBlockDefinition(Identifier loc, out BlockDefinition? blockDef);
+
+    public static bool IsRegistered(Identifier loc);
+
+    public static IEnumerable<BlockDefinition> GetAll();
+}
+```
+
+### Методы класса
+- `Register` — Регистрирует [BlockDefinition](#blockdefinition) в игре. Бросает `BlockRegistryException` если такой блок уже зарегистрирован.
+- `RegisterSimple` — Сама создает [BlockDefinition](#blockdefinition) с указанным индефикатором и текстурой и регистрирует.
+- `GetDefinition` — Возвращает [BlockDefinition](#blockdefinition) зарегистрированного блока с указанным индефикатором. Бросает `BlockRegistryException` если указанный не зарегистрован.
+- `TryGetBlockDefinition` — Возвращает `true`, если указанный блок зарегистрирован и кладет результат в `out` параеметр `blockDef`, а `false`, если не зарегистрирован.
+- `IsRegistered` — Возвращает `true`, если указанный блок зарегистрирован, а `false`, если не зарегистрирован.
+- `GetAll` — Возвращает `IEnumarable<BlockDefinition>` всех зарегистрированных в регистре блоков.
+
+## VanillaBlocks
+Статический класс, в котором находятся индефикаторы всех ванильных блоков в игре.

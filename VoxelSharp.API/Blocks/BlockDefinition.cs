@@ -33,5 +33,5 @@ public sealed record TexturesIds(Identifier Top, Identifier Bottom, Identifier S
     public static TexturesIds Uniform(Identifier all) => new(all, all, all);
     
     public static TexturesIds Sides(Identifier top, Identifier bottom, Identifier side)
-    => new(top, bottom, side);
+        => new(top, bottom, side);
 }
