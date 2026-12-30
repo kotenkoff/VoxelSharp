@@ -10,7 +10,8 @@ public static class BlockItems
         RegisterSimple(Identifier.Parse(id), Identifier.Parse(texture));
     public static void RegisterSimple(Identifier id, string texture) =>
         RegisterSimple(id, Identifier.Parse(texture));
-
+    public static void RegisterSimple(string id, Identifier texture) =>
+        RegisterSimple(Identifier.Parse(id), texture);
     public static void RegisterSimple(Identifier id, Identifier texture)
     {
         BlockRegistry.Register(new BlockDefinition(id, TexturesIds.Uniform(texture))
@@ -28,7 +29,6 @@ public static class BlockItems
     public static void RegisterSided(string id, string top, string bottom, string side) =>
         RegisterSided(Identifier.Parse(id), Identifier.Parse(top), Identifier.Parse(bottom),
             Identifier.Parse(side));
-
     public static void RegisterSided(Identifier id, Identifier top, Identifier bottom, Identifier side)
     {
         BlockRegistry.Register(new BlockDefinition(id, TexturesIds.Sides(top, bottom, side)));

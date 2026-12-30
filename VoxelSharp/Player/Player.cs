@@ -1,16 +1,11 @@
-using System.Collections.Concurrent;
 using System.Numerics;
 using Raylib_cs;
-using Serilog;
-//using Serilog;
 using VoxelSharp.API.Blocks;
 using VoxelSharp.API.Core;
 using VoxelSharp.API.Items;
 using VoxelSharp.API.Recipes;
 using VoxelSharp.Core;
 using VoxelSharp.Graphics;
-using VoxelSharp.World;
-using VoxelSharp.World.VanillaWorld;
 
 namespace VoxelSharp.Player;
 
@@ -197,7 +192,7 @@ internal class Player
                 _newBlock = true;
             }
             else
-                world.SetBlock(_currentHit.ToBlockPos(), VanillaBlocks.BlockAir);
+                world.SetBlock(_currentHit.ToBlockPos(), world.BlockAir);
         }
         
         if (input.LeftClickHeld && _mode == GameMode.Survival)
@@ -234,7 +229,7 @@ internal class Player
                 }
                 
                 if (_miningProgress >= 1f)
-                    world.SetBlock(_currentHit.ToBlockPos(), VanillaBlocks.BlockAir, _canDrop);
+                    world.SetBlock(_currentHit.ToBlockPos(), world.BlockAir, _canDrop);
             }
             else
             {

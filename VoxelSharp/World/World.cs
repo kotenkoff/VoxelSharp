@@ -21,6 +21,8 @@ internal class World : IWorldAccess
     private readonly ConcurrentDictionary<ChunkPos, byte> _dirtyChunks = new();
 
     public readonly List<ItemEntity> ItemEntities = new();
+
+    public readonly Identifier BlockAir = Identifier.Parse("core:air");
     
     private ChunkPos _lastCenter = new(int.MinValue, int.MinValue);
     
@@ -37,7 +39,7 @@ internal class World : IWorldAccess
         var oldBlockId = GetBlock(wx, wy, wz);
         var pos = new BlockPos(wx, wy, wz);
 
-        if (loc == VanillaBlocks.BlockAir)
+        if (loc == BlockAir)
         {
             // Ломание
             if (oldBlockId != 0 && BlockRegistry.TryGetBlockDefinition(oldBlockId, out var oldDef))
@@ -93,7 +95,7 @@ internal class World : IWorldAccess
         }
         
         SetBlockSimple(wx, wy, wz,
-            loc == VanillaBlocks.BlockAir ? (ushort)0 : BlockRegistry.TryGetId(loc, out var id) ? id : (ushort)0);
+            loc == BlockAir ? (ushort)0 : BlockRegistry.TryGetId(loc, out var id) ? id : (ushort)0);
         
          
         
@@ -134,7 +136,7 @@ internal class World : IWorldAccess
     {
         return BlockRegistry.TryGetBlockDefinition(GetBlock(pos.X, pos.Y, pos.Z), out var def)
             ? def!.Name
-            : VanillaBlocks.BlockAir;
+            : BlockAir;
     }
 
     public BlockDefinition? GetBlockDefinition(BlockPos pos)
@@ -189,10 +191,10 @@ internal class World : IWorldAccess
     }
     
     
-    public void UpdateChunks(Vector3 camPos, int radius, ConcurrentQueue<ChunkPos> rebuildQueue,
+    public void UpdateChunks(Vector3 playerPos, int radius, ConcurrentQueue<ChunkPos> rebuildQueue,
         Dictionary<ChunkPos, Mesh> meshes)
     {
-        var center = ChunkPos.FromWorld(camPos.X, camPos.Z);
+        var center = ChunkPos.FromWorld(playerPos.X, playerPos.Z);
         if (center == _lastCenter) return;
         
         for (int dz = -radius; dz <= radius; dz++)

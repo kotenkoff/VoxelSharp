@@ -1,5 +1,5 @@
 <Solution>
-  <Project Path="TestMod/TestMod.csproj" />
   <Project Path="VoxelSharp.API/VoxelSharp.API.csproj" />
+  <Project Path="VoxelSharp.Vanilla/VoxelSharp.Vanilla.csproj" />
   <Project Path="VoxelSharp/VoxelSharp.csproj" />
 </Solution>

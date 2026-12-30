@@ -1,0 +1,6 @@
+{
+  "id": "vanilla",
+  "name": "VoxelSharp.Vanilla",
+  "version": "0.0.1",
+  "entrypoint": "VoxelSharp.Vanilla.Vanilla"
+}

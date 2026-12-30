@@ -1,16 +1,13 @@
 ﻿using System.Runtime.InteropServices;
 using Raylib_cs;
 using Serilog;
-using VoxelSharp.API;
 using VoxelSharp.API.Core;
-using VoxelSharp.API.Data;
 using VoxelSharp.API.Logging;
 using VoxelSharp.Assets;
 using VoxelSharp.Core;
 using VoxelSharp.Graphics;
 using VoxelSharp.Modding;
 using VoxelSharp.World;
-using VoxelSharp.World.VanillaWorld;
 
 namespace VoxelSharp;
 
@@ -70,9 +67,6 @@ internal static class Program
             
             
             
-            
-            
-            VanillaGame.RegisterAll();
             _game.Run();
             SaveSystem.SaveAll(_game.World);
         }

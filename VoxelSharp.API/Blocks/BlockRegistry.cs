@@ -9,6 +9,8 @@ public static class BlockRegistry
     private static Dictionary<Identifier, ushort> _byLoc = new();
 
     private static ushort _next = 1;
+
+    public const ushort BlockAirId = 0;
     
     /// <summary>Регистрирует блок.</summary>
     /// <param name="blockDef">Определение блока.</param>
@@ -72,7 +74,7 @@ public static class BlockRegistry
     /// <param name="loc">Имя блока.</param>
     /// <param name="id">Итоговый id.</param>
     /// <returns><c>true</c> - если блок под таким id существует, <c>false</c> - если такого нет.</returns>
-    internal static bool TryGetId(Identifier loc, out ushort id)
+    public static bool TryGetId(Identifier loc, out ushort id)
     {
         return _byLoc.TryGetValue(loc, out id);
     }
@@ -83,4 +85,8 @@ public static class BlockRegistry
     public static bool IsRegistered(Identifier loc) => _byLoc.ContainsKey(loc);
 
     public static IEnumerable<BlockDefinition> GetAll() => _byId.Values;
+    
+    
+    
+    internal static bool IsZeroRegistered() => _byId.Count == 0;
 }

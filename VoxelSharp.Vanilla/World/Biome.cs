@@ -1,7 +1,6 @@
-using VoxelSharp.API;
 using VoxelSharp.API.Core;
 
-namespace VoxelSharp.World;
+namespace VoxelSharp.Vanilla.World;
 
 internal enum BiomeType
 {
