@@ -1,8 +1,12 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-  <ItemGroup>
-    <ProjectReference Include="..\VoxelSharp.API\VoxelSharp.API.csproj" />
-  </ItemGroup>
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="Raylib-cs" Version="8.1.0" />
@@ -12,31 +16,25 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="bin\Debug\net10.0\" />
-    <Folder Include="bin\Debug\net10.0\Mods\TestMod\assets\textures\" />
-    <Folder Include="Resources\" />
+    <ProjectReference Include="..\VoxelSharp.API\VoxelSharp.API.csproj" />
+    <ProjectReference Include="..\VoxelSharp.Vanilla\VoxelSharp.Vanilla.csproj" />
   </ItemGroup>
 
-  <PropertyGroup>
-    <OutputType>Exe</OutputType>
-    <TargetFramework>net10.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-  </PropertyGroup>
-  
   <ItemGroup>
     <None Update="Resources\**\*">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Include="bin\Debug\net10.0\Mods\VoxelSharp.Vanilla\manifest.json" />
   </ItemGroup>
-  
-  <ItemGroup>
-    <Content Include="bin\Debug\net10.0\Mods\TestMod\assets\TestMod.dll" />
-    <Content Include="bin\Debug\net10.0\Mods\TestMod\manifest.json" />
-    <Content Include="bin\Debug\net10.0\Mods\TestMod\TestMod.dll" />
-    <Content Include="bin\Debug\net10.0\Mods\VoxelSharp.Vanilla\VoxelSharp.Vanilla.dll" />
-  </ItemGroup>
+
+  <Target Name="CopyVanillaMod" AfterTargets="Build">
+    <ItemGroup>
+      <VanillaModFiles Include="$(OutputPath)VoxelSharp.Vanilla.dll" />
+      <VanillaModFiles Include="..\VoxelSharp.Vanilla\manifest.json" />
+      <VanillaModFiles Include="..\VoxelSharp.Vanilla\assets\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(VanillaModFiles)"
+          DestinationFolder="$(OutputPath)Mods\VoxelSharp.Vanilla\%(VanillaModFiles.RecursiveDir)"
+          SkipUnchangedFiles="true" />
+  </Target>
 
 </Project>

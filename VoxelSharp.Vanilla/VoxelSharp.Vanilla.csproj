@@ -10,4 +10,8 @@
       <ProjectReference Include="..\VoxelSharp.API\VoxelSharp.API.csproj" Private="false"/>
     </ItemGroup>
 
+    <ItemGroup>
+      <Folder Include="assets\" />
+    </ItemGroup>
+
 </Project>
