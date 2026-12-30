@@ -3,21 +3,26 @@ using Raylib_cs;
 using VoxelSharp.API.Blocks;
 using VoxelSharp.API.Core;
 using VoxelSharp.API.Items;
+using VoxelSharp.API.Player;
 using VoxelSharp.API.Recipes;
 using VoxelSharp.Core;
 using VoxelSharp.Graphics;
 
 namespace VoxelSharp.Player;
 
-internal class Player
+internal class Player : IPlayer
 {
-    public Vector3 Position;
-    public Vector3 Velocity;
+    private Vector3 _position;
+    private Vector3 _velocity;
+    
+    public Vector3 Position => _position;
+    public Vector3 Velocity => _velocity;
 
     public const float Width = 0.6f;
     public const float Height = 1.8f;
 
-    public bool IsGrounded;
+    private bool _isGrounded;
+    public bool IsGrounded => _isGrounded;
 
 
     private float _lastGroundedTime = -999f;
@@ -28,15 +33,17 @@ internal class Player
     public ref readonly RaycastResult CurrentHit => ref _currentHit;
 
 
-    private Inventory _inventory = new(36);
+    private readonly Inventory _inventory = new(36);
     private int _selectedSlot;
 
-    private CraftingGrid _craftingGrid = new(3, 3);
+    private readonly CraftingGrid _craftingGrid = new(3, 3);
     
-    private CreativeMenu _creativeMenu = new();
-    private InventoryUi _inventoryUi;
-    private CraftingUi _craftingUi;
-    public bool AnyUiOpen => _creativeMenu.IsOpen || _inventoryUi.IsOpen || _craftingUi.IsOpen;
+    private readonly CreativeMenu _creativeMenu = new();
+    private readonly InventoryUi _inventoryUi;
+    private readonly CraftingUi _craftingUi;
+    public bool AnyUiOpen => _creativeMenu.IsOpen || _inventoryUi.IsOpen || _craftingUi.IsOpen || _world.AnyUiOpen;
+    
+    private readonly World.World _world;
     
     public Camera3D Camera = new()
     {
@@ -57,8 +64,12 @@ internal class Player
     private GameMode _mode = GameMode.Creative;
 
 
-    public Player()
+    public Player(Vector3 newPos, World.World world)
     {
+        _position = newPos;
+        
+        _world = world;
+        
         _inventoryUi = new InventoryUi(_inventory);
         _craftingUi = new CraftingUi(_inventory, _craftingGrid);
     }
@@ -69,15 +80,15 @@ internal class Player
         // Обработка ввода
         if (input.EscPressed)
         {
-            if (_inventoryUi.IsOpen) _inventoryUi.Close(world, Position);
+            if (_inventoryUi.IsOpen) _inventoryUi.Close(world, _position);
             else if (_creativeMenu.IsOpen) _creativeMenu.Close();
-            else if (_craftingUi.IsOpen) _craftingUi.Close(world, Position);
+            else if (_craftingUi.IsOpen) _craftingUi.Close(world, _position);
         }
         else if (input.MenuPressed)
         {
-            if (_inventoryUi.IsOpen) _inventoryUi.Close(world, Position);
+            if (_inventoryUi.IsOpen) _inventoryUi.Close(world, _position);
             else if (_creativeMenu.IsOpen) _creativeMenu.Close();
-            else if (_craftingUi.IsOpen) _craftingUi.Close(world, Position);
+            else if (_craftingUi.IsOpen) _craftingUi.Close(world, _position);
             else _inventoryUi.Open();   // только инвентарь игрока
         }
         else if (input.CreativeMenuPressed && _mode == GameMode.Creative)
@@ -87,7 +98,7 @@ internal class Player
         }
         else if (input.CraftedMenuPressed)
         {
-            if (_craftingUi.IsOpen) _craftingUi.Close(world, Position);
+            if (_craftingUi.IsOpen) _craftingUi.Close(world, _position);
             else if (!AnyUiOpen) _craftingUi.Open();
         }
         else if (input.F4)
@@ -96,10 +107,10 @@ internal class Player
         
         _creativeMenu.UpdateInput((int)input.MousePosition.X, (int)input.MousePosition.Y,
             ref _selectedSlot, _inventory);
-        _inventoryUi.UpdateInput(input, world, Position);
-        _craftingUi.UpdateInput(input, world, Position);
+        _inventoryUi.UpdateInput(input, world, _position);
+        _craftingUi.UpdateInput(input, world, _position);
         
-        IsGrounded = false;
+        _isGrounded = false;
 
         Vector3 forward = CameraController.GetDirection(ref Camera);
         forward.Y = 0;
@@ -127,10 +138,10 @@ internal class Player
         wishDir = (forward * wishDir.Z) + (right * wishDir.X);
         if (wishDir != Vector3.Zero) wishDir = Vector3.Normalize(wishDir);
 
-        Velocity.X = wishDir.X * speed;
-        Velocity.Z = wishDir.Z * speed;
+        _velocity.X = wishDir.X * speed;
+        _velocity.Z = wishDir.Z * speed;
         
-        Velocity.Y -= Physics.GRAVITY * dt;
+        _velocity.Y -= Physics.GRAVITY * dt;
 
         _elapsed += dt;
         if (input.SpacePressed)
@@ -138,17 +149,17 @@ internal class Player
 
         if (_elapsed - _lastJumpPressTime < .1f && _elapsed - _lastGroundedTime < .1f)
         {
-            Velocity.Y = 5f;
+            _velocity.Y = 5f;
             _lastJumpPressTime = -999f;
         }
         
-        Vector3 delta = Velocity * dt;
+        Vector3 delta = _velocity * dt;
         MoveSwept(world, delta);
 
-        if (IsGrounded)
+        if (_isGrounded)
             _lastGroundedTime = _elapsed;
         
-        Camera.Position = Position + new Vector3(0, 1.62f, 0);
+        Camera.Position = _position + new Vector3(0, 1.62f, 0);
         CameraController.UpdateCamera(ref Camera, input, _canLook);
 
 
@@ -335,7 +346,7 @@ internal class Player
     public void UpdateCamForRender()
     {
         var dir = CameraController.GetDirection(ref Camera);
-        Camera.Position = Position + new Vector3(0, 1.62f, 0);
+        Camera.Position = _position + new Vector3(0, 1.62f, 0);
         Camera.Target = Camera.Position + dir;
     }
     
@@ -402,50 +413,59 @@ internal class Player
         _inventoryUi.Draw(screenWidth, screenHeight);
         _craftingUi.Draw(screenWidth, screenHeight);
     }
+
+
+    public void Teleport(Vector3 position)
+    {
+        _position = position;
+        _velocity = Vector3.Zero;
+        _isGrounded = false;
+    }
     
-    
-    public void MoveWithCollision(World.World world, Vector3 delta)
+
+    private void MoveWithCollision(World.World world, Vector3 delta)
     {
         // X
         if (delta.X != 0)
         {
-           Position.X += delta.X;
+           _position.X += delta.X;
            if (Physics.IsCollidesWithWorld(world, GetAabb()))
            {
-               Position.X -= delta.X;
-               Velocity.X = 0;
+               _position.X -= delta.X;
+               _velocity.X = 0;
            }
         }
         
         // Y (гравитация и прыжки)
         if (delta.Y != 0)
         {
-            Position.Y += delta.Y;
+            _position.Y += delta.Y;
             if (Physics.IsCollidesWithWorld(world, GetAabb()))
             {
-                Position.Y -= delta.Y;
-                Velocity.Y = 0;
+                _position.Y -= delta.Y;
+                _velocity.Y = 0;
                 // Если падали вниз - значит, стоим на земле
-                if (delta.Y < 0) IsGrounded = true;
+                if (delta.Y < 0) _isGrounded = true;
             }
         }
         
         // Z
         if (delta.Z != 0)
         {
-            Position.Z += delta.Z;
+            _position.Z += delta.Z;
             if (Physics.IsCollidesWithWorld(world, GetAabb()))
             {
-                Position.Z -= delta.Z;
-                Velocity.Z = 0;
+                _position.Z -= delta.Z;
+                _velocity.Z = 0;
             }
         }
     }
 
-    private const float MAX_STEP = 0.2f;
-    public void MoveSwept(World.World world, Vector3 delta)
+    private const float MaxStep = 0.2f;
+
+    private void MoveSwept(World.World world, Vector3 delta)
     {
-        int steps = (int)MathF.Ceiling(MathF.Max(MathF.Abs(delta.X), Math.Max(MathF.Abs(delta.Y), MathF.Abs(delta.Z))) / MAX_STEP);
+        int steps = (int)MathF.Ceiling(MathF.Max(MathF.Abs(delta.X), Math.Max(MathF.Abs(delta.Y), MathF.Abs(delta.Z))) / MaxStep);
         if (steps < 1) steps = 1;
         
         Vector3 step = delta / steps;
@@ -455,11 +475,11 @@ internal class Player
     
     /// <summary>Возвращает <see cref="Aabb"/> коллизии игрока.</summary>
     /// <returns><see cref="Aabb"/> коллизии игрока.</returns>
-    public Aabb GetAabb()
+    private Aabb GetAabb()
     {
         return new Aabb(
-            new Vector3(Position.X - Width / 2, Position.Y, Position.Z - Width / 2),
-            new Vector3(Position.X + Width / 2, Position.Y + Height, Position.Z + Width / 2)
+            new Vector3(_position.X - Width / 2, _position.Y, _position.Z - Width / 2),
+            new Vector3(_position.X + Width / 2, _position.Y + Height, _position.Z + Width / 2)
         );
     }
 }

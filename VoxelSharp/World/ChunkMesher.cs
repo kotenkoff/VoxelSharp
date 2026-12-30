@@ -5,6 +5,7 @@ using VoxelSharp.API;
 using VoxelSharp.API.Blocks;
 using VoxelSharp.API.Core;
 using VoxelSharp.Graphics;
+using Color = VoxelSharp.API.UI.Color;
 
 namespace VoxelSharp.World;
 

@@ -102,7 +102,7 @@ public readonly record struct Identifier(string Namespace, string Path)
 
             if (!inLower && !isDigits && !isUnderscore && !isDot)
                 throw new IdentifierException(
-                    $"[RESOURCE LOCATION]: Не допустимый символ в namespace '{newNamespace}': {c}.\n Допустимые символы: [a-z0-9_\\-\\.]");
+                    $"[RESOURCE LOCATION]: Не допустимый символ в namespace '{newNamespace}': '{c}'.\n Допустимые символы: [a-z0-9_\\-\\.]");
         }
         foreach (var c in newPath)
         {

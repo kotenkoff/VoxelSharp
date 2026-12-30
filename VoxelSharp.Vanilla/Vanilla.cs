@@ -1,7 +1,8 @@
-﻿using VoxelSharp.API.Blocks;
-using VoxelSharp.API.Core;
+﻿using VoxelSharp.API.Core;
+using VoxelSharp.API.UI;
 using VoxelSharp.API.World;
 using VoxelSharp.Vanilla.Blocks;
+using VoxelSharp.Vanilla.UI;
 using VoxelSharp.Vanilla.World;
 
 namespace VoxelSharp.Vanilla;
@@ -12,19 +13,16 @@ public class Vanilla : IMod
 
     public void OnLoad(IModContext context)
     {
-        if (Context != null)
+        if (Context is not null)
             throw new Exception("The context is already loaded");
         Context = context;
         Context.Logger.Info("Loading Vanilla...");
         
         
         VanillaBlocks.RegisterAll();
-        Context.Logger.Info($"After RegisterAll: " +
-                            $"Test1={BlockRegistry.TryGetId(VanillaBlocks.BlockTest1, out _)} " +
-                            $"Test2={BlockRegistry.TryGetId(VanillaBlocks.BlockTest2, out _)} " +
-                            $"Air={BlockRegistry.BlockAirId}");
-        
-        Context.Logger.Info($"API Location: {typeof(WorldGeneration).Assembly.Location}");        
+            
         WorldGeneration.RegisterTerrainGenerator(new VanillaTerrainGenerator());
+        
+        HudRegistry.Register(new HealthHud());
     }
 }

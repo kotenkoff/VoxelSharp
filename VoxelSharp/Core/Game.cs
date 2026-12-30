@@ -7,33 +7,38 @@ using Serilog;
 using VoxelSharp.API.Events;
 using VoxelSharp.API.Items;
 using VoxelSharp.Graphics;
-using VoxelSharp.Player;
+using VoxelSharp.UI;
 using VoxelSharp.World;
 
 namespace VoxelSharp.Core;
 
 internal class Game
 {
-    private ConcurrentQueue<ChunkPos> _rebuildRequests = new();
-    private ConcurrentQueue<(ChunkPos, List<Vertex> v, List<ushort> i)> _readyMeshes = new();
-    private Dictionary<ChunkPos, Mesh> _chunkMeshes = new();
+    private readonly ConcurrentQueue<ChunkPos> _rebuildRequests = new();
+    private readonly ConcurrentQueue<(ChunkPos, List<Vertex> v, List<ushort> i)> _readyMeshes = new();
+    private readonly Dictionary<ChunkPos, Mesh> _chunkMeshes = new();
 
-    public World.World World { get; private set;  } = new();
-    private Player.Player _player = new()
-    {
-        Position = new Vector3(0.0f, 100.0f, 0.0f),
-    };
+    public World.World World { get; private set;  }
+    private readonly Player.Player _player;
+    private readonly UiManager _uiManager = new();
+    private readonly GameUiContext _uiContext = new();
 
-    private int _chunksRadius = 7;
+    private readonly int _chunksRadius = 7;
 
     private bool _windowShouldClose = false;
 
     private readonly CompositeFormat _debugTemplate = CompositeFormat.Parse("{0} FPS\nPlayer XYZ - {1:N1}\n{2}");
     
-    private const float TICK_RATE = 1f / 20f;
-    private const float MAX_ACCUMULATOR = TICK_RATE * 5; 
+    private const float TickRate = 1f / 20f;
+    private const float MaxAccumulator = TickRate * 5; 
     private float _tickAccumulator;
     private long _tickCount;
+
+    public Game()
+    {
+        World = new World.World(_uiManager);
+        _player = new Player.Player(new Vector3(0, 100, 0), World);
+    }
     
     public void Run()
     {
@@ -71,18 +76,25 @@ internal class Game
             
             int screenWidth = Raylib.GetScreenWidth();
             int screenHeight = Raylib.GetScreenHeight();
+
+            _uiContext.Update(input, screenWidth, screenHeight);
             
             
-            _player.Update(World, deltaTime, input);
-            _player.UpdateRaycast(World, deltaTime, input);
-            _player.UpdateHotbarInput(input);
+            if (_uiManager.HasActiveScreen) _uiManager.Update(deltaTime);
+            else
+            {
+                _player.Update(World, deltaTime, input);
+                _player.UpdateRaycast(World, deltaTime, input);
+                _player.UpdateHotbarInput(input);
+            }
+            
             input.ConsumeMouseDelta();
 
-            _tickAccumulator = Math.Min(_tickAccumulator + deltaTime, MAX_ACCUMULATOR);
-            while (_tickAccumulator >= TICK_RATE)
+            _tickAccumulator = Math.Min(_tickAccumulator + deltaTime, MaxAccumulator);
+            while (_tickAccumulator >= TickRate)
             {
-                WorldTick(TICK_RATE, input);
-                _tickAccumulator -= TICK_RATE;
+                WorldTick(TickRate, input);
+                _tickAccumulator -= TickRate;
                 _tickCount++;
             }
             
@@ -99,7 +111,7 @@ internal class Game
         
         World.TickActiveBlocks(deltaTime);
         
-        ModEvents.InvokeWorldTick();
+        ModEvents.InvokeWorldTick(new WorldTickArgs(World, _tickCount, deltaTime));
     }
 
     private void Render(int screenWidth, int screenHeight)
@@ -138,21 +150,27 @@ internal class Game
 
                     _player.DrawSelection();
                 Raylib.EndMode3D();
-            Raylib.EndBlendMode();
+            
 
-            //Rlgl.SetLineWidth(1.0f);
-            Raylib.DrawLine(screenWidth / 2 - 5, screenHeight / 2, screenWidth / 2 + 5, 
-                screenHeight / 2, Color.White);
-            Raylib.DrawLine(screenWidth / 2, screenHeight / 2 - 5, screenWidth / 2, 
-                screenHeight / 2 + 5, Color.White);
+                Raylib.DrawLine(screenWidth / 2 - 5, screenHeight / 2, screenWidth / 2 + 5, 
+                    screenHeight / 2, Color.White);
+                Raylib.DrawLine(screenWidth / 2, screenHeight / 2 - 5, screenWidth / 2, 
+                    screenHeight / 2 + 5, Color.White);
                 
-            _player.DrawUi(screenWidth, screenHeight);
-            _player.DrawHotbar(screenWidth, screenHeight);
+                _uiManager.DrawHuds();
+                _player.DrawUi(screenWidth, screenHeight);
+                _player.DrawHotbar(screenWidth, screenHeight);
 
-            Raylib.DrawText(
-                string.Format(CultureInfo.InvariantCulture, _debugTemplate, Raylib.GetFPS(), _player.Position,
-                    ChunkPos.FromWorld(_player.Position.X, _player.Position.Z)),
-                0, 0, 30, Color.Black);
+                if (_uiManager.HasActiveScreen)
+                    _uiManager.Draw();
+            
+                Raylib.DrawText(
+                    string.Format(CultureInfo.InvariantCulture, _debugTemplate, Raylib.GetFPS(), _player.Position,
+                        ChunkPos.FromWorld(_player.Position.X, _player.Position.Z)),
+                    0, 0, 30, Color.Black);
+            
+            
+            Raylib.EndBlendMode();
         Raylib.EndDrawing();
         Rlgl.SetLineWidth(1.0f);
     }

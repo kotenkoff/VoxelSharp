@@ -1,5 +1,6 @@
 using System.Numerics;
 using Raylib_cs;
+using Color = VoxelSharp.API.UI.Color;
 
 namespace VoxelSharp.World;
 

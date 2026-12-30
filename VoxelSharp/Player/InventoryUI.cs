@@ -1,10 +1,7 @@
-using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using Raylib_cs;
-using Serilog;
 using VoxelSharp.API.Core;
 using VoxelSharp.API.Items;
-using VoxelSharp.API.Recipes;
 using VoxelSharp.Core;
 using VoxelSharp.Graphics;
 using VoxelSharp.Helpers;

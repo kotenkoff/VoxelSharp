@@ -3,7 +3,7 @@ using Raylib_cs;
 
 namespace VoxelSharp.Core;
 
-internal class FrameInput
+public class FrameInput
 {
     // Held - каждый кадр
     public bool W, A, S, D, Space, LeftShift, LeftControl, LeftClickHeld;

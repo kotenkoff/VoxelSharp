@@ -1,6 +1,5 @@
 using Raylib_cs;
 using Serilog;
-using VoxelSharp.API;
 using VoxelSharp.API.Core;
 
 namespace VoxelSharp.Graphics;
@@ -73,7 +72,7 @@ internal static class TextureAtlas
         int atlasHeight = currentY + shelfHeight + padding;
         
         // Создаем полотно атласа в RAM
-        Image atlasImage = Raylib.GenImageColor(atlasWidth, atlasHeight, Color.Black);
+        Image atlasImage = Raylib.GenImageColor(atlasWidth, atlasHeight, new Color(0, 0, 0, 0));
         
         // Копируем пиксели и рассчитываем UV
         foreach (var entry in entries)

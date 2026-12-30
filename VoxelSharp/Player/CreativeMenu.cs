@@ -1,9 +1,6 @@
 using System.Numerics;
 using Raylib_cs;
-using VoxelSharp.API.Blocks;
-using VoxelSharp.API.Core;
 using VoxelSharp.API.Items;
-using VoxelSharp.Core;
 using VoxelSharp.Graphics;
 
 namespace VoxelSharp.Player;

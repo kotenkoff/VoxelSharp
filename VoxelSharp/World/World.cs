@@ -8,11 +8,14 @@ using VoxelSharp.API.Core;
 using VoxelSharp.API.Data;
 using VoxelSharp.API.Events;
 using VoxelSharp.API.Items;
+using VoxelSharp.API.Player;
+using VoxelSharp.API.UI;
 using VoxelSharp.API.World;
+using VoxelSharp.UI;
 
 namespace VoxelSharp.World;
 
-internal class World : IWorldAccess
+internal class World(UiManager uiManager) : IWorldAccess
 {
     public readonly ConcurrentDictionary<ChunkPos, Chunk> Chunks = new();
     
@@ -25,7 +28,10 @@ internal class World : IWorldAccess
     public readonly Identifier BlockAir = Identifier.Parse("core:air");
     
     private ChunkPos _lastCenter = new(int.MinValue, int.MinValue);
-    
+
+    public bool AnyUiOpen => uiManager.HasActiveScreen;
+
+
     public Chunk GetOrCreate(ChunkPos pos) => Chunks.GetOrAdd(pos, p => new Chunk(p));
 
     /// <summary>Ставит указанный блок по указанной позиции. Помечает чанк "грязным" для сохранения.</summary>
@@ -248,7 +254,14 @@ internal class World : IWorldAccess
             if (_dirtyChunks.TryRemove(pos, out var chunk))
                 into.Enqueue(pos);
     }
-    
+
+
+    private Player.Player _player = null!;
+    public void SetPlayer(Player.Player player) => _player = player;
+    public IPlayer GetPlayer() => _player;
+
+    public void OpenScreen(IUiScreen screen) => uiManager.Open(screen);
+
 
     public IEnumerable<((int lx, int ly, int lz), IBlockData)> GetBlockDataInChunk(ChunkPos cpos)
     {
